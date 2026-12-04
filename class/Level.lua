@@ -284,7 +284,7 @@ function Level:bumpBlock(cell, actor, dontBreak)
 			if item == "coin" then
 				self:collectCoin(actor)
 			else
-				local sprout = Actor:new(self, cell.x*16-8, (cell.y-1)*16, actorTemplates[item])
+				local sprout = Actor:new(self, cell.x*16-8, (cell.y-1)*16, actorTemplates[item], entityProperties)
 				table.insert(self.actors, sprout)
 				playSound("mushroom_appear")
 			end

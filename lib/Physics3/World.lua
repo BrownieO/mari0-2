@@ -943,7 +943,7 @@ function World:rayCast(x, y, dir) -- Uses code from http://lodev.org/cgtutor/ray
                     if layer:inMap(mapX, mapY) then
                         local tile = layer:getTile(mapX, mapY)
 
-                        if tile and tile.collision then
+                        if tile and tile.collision and not (tile.props and tile.props.grate) then
                             if  tile.props.exclusiveCollision and
                                 (tile.props.exclusiveCollision ~= rayCastGetColSide(side, stepX, stepY) or
                                 firstCheck) then

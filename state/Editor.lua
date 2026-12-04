@@ -8,6 +8,14 @@ local function insertTool(toolName)
     table.insert(Editor.toolbarImg, love.graphics.newImage("img/editor/" .. toolName:lower() .. ".png"))
 end
 
+local function fixLevelPath(path)
+    if path:sub(-4) ~= ".lua" then
+        return path .. ".lua"
+    end
+
+    return path
+end
+
 Editor.toolbarOrder = {"Move", "Paint", "Erase", "Placer", "Deleter", "Select", "Wand", "Fill", "Stamp"}
 Editor.toolbarImg = {}
 Editor.toolClasses = {}
@@ -61,6 +69,8 @@ function Editor:load()
         self:setActiveLayer(1)
         self:setActiveTileMap(1)
 		self.lastPath = self.level.path
+        self.lastSavedPath = fixLevelPath(self.lastPath)
+        self.lastSavedLevel = self.level:serializeLevel()
     end
 
     self.tools = {}
@@ -740,10 +750,17 @@ function Editor:saveLevel(path)
 	if simulateFailure then path = "con/con" end
     
     self.fileDropdown:toggle(false)
-	if path:sub(-#".lua") ~= ".lua" then path = path .. ".lua" end
-	self.lastPath = path
+    path = fixLevelPath(path)
+    local output = self.level:serializeLevel()
+    if path == self.lastSavedPath and output == self.lastSavedLevel then
+        return true
+    end
+
     local success, errorMsg = self.level:saveLevel(path)
 	if success then
+        self.lastPath = path
+        self.lastSavedPath = path
+        self.lastSavedLevel = output
 		playSound("correct")
 	elseif errorMsg then
 		love.window.showMessageBox(i18n.t("window.saveFile"), errorMsg, "error")
@@ -767,6 +784,8 @@ function Editor:loadLevel(path)
         self.level:loadLevel(data)
         self.activeLayer = self.level.layers[1]
 		self.lastPath = path
+        self.lastSavedPath = fixLevelPath(path)
+        self.lastSavedLevel = self.level:serializeLevel()
     end
 end
 
