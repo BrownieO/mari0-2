@@ -1,6 +1,6 @@
 local Component = require "class.Component"
 local DottedCrosshair = require("class.Crosshair").DottedCrosshair
-local hasCrosshair = class("source.hasCrosshair", Component)
+local hasCrosshair = class("valve.hasCrosshair", Component)
 
 function hasCrosshair:initialize(actor, args)
     Component.initialize(self, actor, args)

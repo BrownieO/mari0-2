@@ -29,6 +29,10 @@ function grabbable:update(dt)
 		self.actor.x = self.actor.parent.x
 		self.actor.y = self.actor.parent.y
 	end
+	
+	if self.actor.cache.speed[2] == 0 then
+		self.actor:friction(dt, 512)
+	end
 end
 
 return grabbable

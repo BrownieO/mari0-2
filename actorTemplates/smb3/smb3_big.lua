@@ -123,9 +123,9 @@ return {
         ["smb3.jumping"] = {},
         ["smb3.swimming"] = {},
         ["smb3.ducking"] = {},
-		["source.using"] = {},
-        ["source.crosshair"] = {},
-        ["source.portalGun"] = {},
+		["valve.using"] = {},
+        ["valve.crosshair"] = {},
+        ["valve.portalGun"] = {},
 
         --Actions
         ["actReact.act.stomps"] = {},

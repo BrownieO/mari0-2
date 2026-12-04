@@ -1,6 +1,6 @@
 local PortalProjectile = require "class.PortalProjectile"
 local Component = require "class.Component"
-local portalGun = class("source.portalGun", Component)
+local portalGun = class("valve.portalGun", Component)
 
 portalGun.defaultColors = {
     Color3.fromHSV(207/360, 0.84, 0.96),
@@ -35,7 +35,7 @@ end
 
 function portalGun:click(dt, actorEvent, button)
     if button == 1 or button == 2 then
-        local hasCrosshair = self.actor:hasComponent("source.crosshair")
+        local hasCrosshair = self.actor:hasComponent("valve.crosshair")
 
         assert(hasCrosshair, i18n.t("assertions.noCrosshair"))
 
