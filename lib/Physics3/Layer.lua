@@ -19,6 +19,7 @@ function Layer:initialize(world, x, y, width, height, map)
     self.sprites = {}
 
     self.callbacks = {}
+    self.callbacksByCoordinate = {}
 
     self.viewport = {}
     self.bouncingCells = {}
@@ -48,16 +49,16 @@ function Layer:setBatchCoordinate(x, y, tile)
 
         spriteBatch = self.spriteBatches[tile]
 
-        -- let the tile know to let us know if it changes
-        -- TODO: This is relatively bad for performance, perhaps find a different way to do this
-
         local func = function()
             self:updateBatchCoordinate(x, y, tile)
         end
 
         tile:addFrameChangedCallback(func)
 
-        table.insert(self.callbacks, {tile=tile, func=func, x=x, y=y})
+        local callback = {tile=tile, func=func, x=x, y=y, index=#self.callbacks + 1}
+        self.callbacks[callback.index] = callback
+        self.callbacksByCoordinate[x] = self.callbacksByCoordinate[x] or {}
+        self.callbacksByCoordinate[x][y] = callback
     else
         if not self.spriteBatches[tile.tileMap] then
             self.spriteBatches[tile.tileMap] = love.graphics.newSpriteBatch(tile.tileMap.img)
@@ -75,6 +76,26 @@ function Layer:setBatchCoordinate(x, y, tile)
     self.sprites[x][y] = {spriteBatch = spriteBatch, i = i}
 end
 
+function Layer:removeAnimatedCallback(callback)
+    callback.tile:removeFrameChangedCallback(callback.func)
+
+    local index = callback.index
+    if index then
+        local last = self.callbacks[#self.callbacks]
+        self.callbacks[index] = last
+        self.callbacks[#self.callbacks] = nil
+        if last ~= callback then
+            last.index = index
+        end
+        callback.index = nil
+    end
+
+    local callbacksByY = self.callbacksByCoordinate[callback.x]
+    if callbacksByY and callbacksByY[callback.y] == callback then
+        callbacksByY[callback.y] = nil
+    end
+end
+
 function Layer:updateBatchCoordinate(x, y, tile)
     local sprite = self.sprites[x][y]
 
@@ -88,11 +109,11 @@ function Layer:removeBatchCoordinate(x, y)
 end
 
 function Layer:buildSpriteBatch(xStart, yStart, xEnd, yEnd)
-    -- remove anim callbacks
-    for _, callback in ipairs(self.callbacks) do
-        callback.tile:removeFrameChangedCallback(callback.func)
+    for i = #self.callbacks, 1, -1 do
+        self:removeAnimatedCallback(self.callbacks[i])
     end
     self.callbacks = {}
+    self.callbacksByCoordinate = {}
 
     for _, spriteBatch in pairs(self.spriteBatches) do
         spriteBatch:clear()
@@ -218,13 +239,10 @@ function Layer:setCoordinate(x, y, tile)
 	if not self.map[x-self.x] or not self.map[x-self.x][y-self.y] then return end
     self.map[x-self.x][y-self.y].tile = tile
 
-    -- check if that tile has a pending update callback
-    for i, callback in ipairs(self.callbacks) do -- TODO: lookup table?
-        if callback.x == x and callback.y == y then
-            -- remove it
-            callback.tile:removeFrameChangedCallback(callback.func)
-            table.remove(self.callbacks, i)
-        end
+    local callbacksByY = self.callbacksByCoordinate[x]
+    local callback = callbacksByY and callbacksByY[y]
+    if callback then
+        self:removeAnimatedCallback(callback)
     end
 
     if tile then -- need to update our spriteBatches!

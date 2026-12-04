@@ -74,7 +74,11 @@ function Level:loadLevel(data)
 			
 			if tileOverlap and (tileOverlap.props.holdsItems or tileOverlap.props.breakable) then
 				self.entitiesInBlocks[entity.x] = self.entitiesInBlocks[entity.x] or {}
-				self.entitiesInBlocks[entity.x][entity.y] = entity.type
+				self.entitiesInBlocks[entity.x][entity.y] = self.entitiesInBlocks[entity.x][entity.y] or {}
+				table.insert(self.entitiesInBlocks[entity.x][entity.y], {
+					template = entity.type,
+					customProperties = customProperties,
+				})
 			else
 				table.insert(self.spawnList, {
 					actorTemplate = actorTemplate,
@@ -266,8 +270,12 @@ function Level:bumpBlock(cell, actor, dontBreak)
         -- Check what's inside
         local item = tile.props.defaultItem
 		local entityInBlock = false
-		if self.entitiesInBlocks[cell.x] and self.entitiesInBlocks[cell.x][cell.y] then
-			item = self.entitiesInBlocks[cell.x][cell.y]
+		local entityProperties
+		local blockEntities = self.entitiesInBlocks[cell.x] and self.entitiesInBlocks[cell.x][cell.y]
+		if blockEntities and #blockEntities > 0 then
+			local entity = blockEntities[1]
+			item = entity.template or entity
+			entityProperties = entity.customProperties
 			entityInBlock = true
 		end
 		

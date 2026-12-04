@@ -237,99 +237,99 @@ function World:draw()
     love.graphics.setColor(1, 1, 1)
 
     for _, obj in ipairs(self.objects) do
-		if not self:objVisible(obj.x, obj.y, obj.width, obj.height) then goto continue end
-        local x, y = obj.x+obj.width/2, obj.y+obj.height/2
+        if self:objVisible(obj.x, obj.y, obj.width, obj.height) then
+			local x, y = obj.x+obj.width/2, obj.y+obj.height/2
 
-        local quadX = obj.x+obj.width/2-obj.centerX
-        local quadY = obj.y+obj.height/2-obj.centerY
-        local quadWidth = obj.quadWidth
-        local quadHeight = obj.quadHeight
+			local quadX = obj.x+obj.width/2-obj.centerX
+			local quadY = obj.y+obj.height/2-obj.centerY
+			local quadWidth = obj.quadWidth
+			local quadHeight = obj.quadHeight
 
-        if obj.animationDirection == -1 then
-            quadX = quadX + obj.centerX*2-obj.quadWidth
-        end
+			if obj.animationDirection == -1 then
+				quadX = quadX + obj.centerX*2-obj.quadWidth
+			end
 
-		local flipConstant = -1
-		if obj.player then
-			flipConstant = 1
-		end
-			
-        love.graphics.stencil(emptyStencil, "replace")
+			local flipConstant = -1
+			if obj.player then
+				flipConstant = 1
+			end
+				
+			love.graphics.stencil(emptyStencil, "replace")
 
-        -- Portal duplication
-        if obj.doesUpdate ~= false and not obj.static then
-			iClearTable(inPortals)
+			-- Portal duplication
+			if obj.doesUpdate ~= false and not obj.static then
+				iClearTable(inPortals)
 
-            for _, p in ipairs(self.portals) do
-                if p.open then
-                    if  rectangleOnLine(quadX, quadY, quadWidth, quadHeight, p.x1, p.y1, p.x2, p.y2) and objectWithinPortalRange(p, x, y) then
-                        table.insert(inPortals, p)
-                    end
-                end
-            end
-
-			for _, p in ipairs(inPortals) do
-				local angle = math.atan2(obj.speed[2], obj.speed[1])
-				local cX, cY, cAngle, angleDiff, reversed = self:doPortal(p, obj.x+obj.width/2, obj.y+obj.height/2, obj.angle)
-
-				local xScale = 1
-				if reversed then
-					xScale = -1
+				for _, p in ipairs(self.portals) do
+					if p.open then
+						if  rectangleOnLine(quadX, quadY, quadWidth, quadHeight, p.x1, p.y1, p.x2, p.y2) and objectWithinPortalRange(p, x, y) then
+							table.insert(inPortals, p)
+						end
+					end
 				end
 
-				outStencilP = p
-				love.graphics.stencil(outStencil, "replace")
-				love.graphics.setStencilTest("greater", 0)
+				for _, p in ipairs(inPortals) do
+					local angle = math.atan2(obj.speed[2], obj.speed[1])
+					local cX, cY, cAngle, angleDiff, reversed = self:doPortal(p, obj.x+obj.width/2, obj.y+obj.height/2, obj.angle)
 
-				if VAR("debug").portalStencils then
-					love.graphics.setColor(0, 1, 0)
-					love.graphics.draw(debugCandyImg, debugCandyQuad, self.camera:worldCoords(0, 0))
-					love.graphics.setColor(1, 1, 1)
-				end
+					local xScale = 1
+					if reversed then
+						xScale = -1
+					end
 
-				local a = angleDiff
+					outStencilP = p
+					love.graphics.stencil(outStencil, "replace")
+					love.graphics.setStencilTest("greater", 0)
 
-				if reversed then
-					a = a - (obj.angle or 0)
-				else
-					a = a + (obj.angle or 0)
-				end
+					if VAR("debug").portalStencils then
+						love.graphics.setColor(0, 1, 0)
+						love.graphics.draw(debugCandyImg, debugCandyQuad, self.camera:worldCoords(0, 0))
+						love.graphics.setColor(1, 1, 1)
+					end
 
-				drawObject(obj, cX, cY, a, (obj.animationDirection or 1)*xScale*flipConstant, 1, obj.centerX, obj.centerY)
+					local a = angleDiff
 
-				love.graphics.setStencilTest()
+					if reversed then
+						a = a - (obj.angle or 0)
+					else
+						a = a + (obj.angle or 0)
+					end
 
-				if VAR("debug").portalStencils then
-					love.graphics.rectangle("fill", cX-.5, cY-.5, 1, 1)
+					drawObject(obj, cX, cY, a, (obj.animationDirection or 1)*xScale*flipConstant, 1, obj.centerX, obj.centerY)
+
+					love.graphics.setStencilTest()
+
+					if VAR("debug").portalStencils then
+						love.graphics.rectangle("fill", cX-.5, cY-.5, 1, 1)
+					end
 				end
 			end
-        end
-        -- Actual position
-        love.graphics.stencil(emptyStencil, "replace", 0, false)
-        for _, p in ipairs(inPortals) do
-            inStencilP = p
-            love.graphics.stencil(inStencil, "replace", 1, true)
-        end
+			-- Actual position
+			love.graphics.stencil(emptyStencil, "replace", 0, false)
+			for _, p in ipairs(inPortals) do
+				inStencilP = p
+				love.graphics.stencil(inStencil, "replace", 1, true)
+			end
 
-        if VAR("debug").portalStencils then
-            love.graphics.setStencilTest("greater", 0)
-            love.graphics.setColor(1, 0, 0)
-            love.graphics.draw(debugCandyImg, debugCandyQuad, self.camera:worldCoords(0, 0))
-            love.graphics.setColor(1, 1, 1)
-        end
+			if VAR("debug").portalStencils then
+				love.graphics.setStencilTest("greater", 0)
+				love.graphics.setColor(1, 0, 0)
+				love.graphics.draw(debugCandyImg, debugCandyQuad, self.camera:worldCoords(0, 0))
+				love.graphics.setColor(1, 1, 1)
+			end
 
-        love.graphics.setStencilTest("equal", 0)
+			love.graphics.setStencilTest("equal", 0)
 
-        drawObject(obj, x, y, obj.angle or 0, (obj.animationDirection or 1)*flipConstant, 1, obj.centerX, obj.centerY)
+			drawObject(obj, x, y, obj.angle or 0, (obj.animationDirection or 1)*flipConstant, 1, obj.centerX, obj.centerY)
 
-        love.graphics.setStencilTest()
+			love.graphics.setStencilTest()
 
-        if VAR("debug").actorQuad then
-            love.graphics.rectangle("line", quadX-.5, quadY-.5, quadWidth+1, quadHeight+1)
-        end
+			if VAR("debug").actorQuad then
+				love.graphics.rectangle("line", quadX-.5, quadY-.5, quadWidth+1, quadHeight+1)
+			end
 
-        obj:draw()
-		::continue::
+			obj:draw()
+		end
 	end
     prof.pop()
 
@@ -470,8 +470,7 @@ local function getDirectoryFromPath(path)
 end
 
 
-function World:saveLevel(outPath)
-    print("SAVING...")
+function World:serializeLevel()
     local out = {}
 
     -- build the lookup table
@@ -625,6 +624,12 @@ function World:saveLevel(outPath)
 		out.wrapX = self.data.wrapX
 	end
 
+    return serialize.tstr(out)
+end
+
+function World:saveLevel(outPath)
+    print("SAVING...")
+    local output = self:serializeLevel()
 	local success, errorMsg
 	
 	local directory = getDirectoryFromPath(outPath)	
@@ -632,7 +637,7 @@ function World:saveLevel(outPath)
 	local file = love.filesystem.newFile(outPath)
 	success, errorMsg = file:open("w")
 	if success then
-		success, errorMsg = file:write(serialize.tstr(out))
+        success, errorMsg = file:write(output)
 	end
 	file:close()
 	
@@ -1431,6 +1436,10 @@ function World:checkPortalSurface(layer, tileX, tileY, side, worldX, worldY, ign
     local tile = layer:getTile(tileX, tileY)
 
     if not tile or not tile.collision then -- Not sure if this should ever happen
+        return false
+    end
+
+    if tile.props and tile.props.grate then
         return false
     end
 

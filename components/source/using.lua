@@ -10,8 +10,8 @@ function using:use()
 		return
 	end
 
-	xcenter = self.actor.x + 6 + math.cos(self.actor.aimingAngle)*USE_RANGE
-	ycenter = self.actor.y + 6 + math.sin(self.actor.aimingAngle)*USE_RANGE
+	local xcenter = self.actor.x + 6 + math.cos(self.actor.aimingAngle)*USE_RANGE
+	local ycenter = self.actor.y + 6 + math.sin(self.actor.aimingAngle)*USE_RANGE
 	
 	for _, obj2 in ipairs(self.actor.world.actors) do
 		if self.actor ~= obj2 then

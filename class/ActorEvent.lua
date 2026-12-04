@@ -5,13 +5,19 @@ function ActorEvent:initialize(actor, name)
     self.name = name
     self.binds = {}
     self.values = {}
+    self.valuePool = {}
 end
 
 function ActorEvent:clear(name)
     self.name = name
     clearTable(self.binds)
-    for i, _ in pairs(self.values) do
-        clearTable(self.values[i])
+    for _, values in pairs(self.values) do
+        for i = #values, 1, -1 do
+            local entry = values[i]
+            entry.value = nil
+            entry.priority = nil
+            values[i] = nil
+        end
     end
     self.returns = nil
 end
@@ -57,9 +63,21 @@ end
 function ActorEvent:setValue(name, value, priority)
     if not self.values[name] then
         self.values[name] = {}
+        self.valuePool[name] = {}
     end
 
-    table.insert(self.values[name], {value=value, priority=priority or 1}) -- todo: generates trash every frame
+    local values = self.values[name]
+    local valuePool = self.valuePool[name]
+    local index = #values + 1
+    local entry = valuePool[index]
+    if not entry then
+        entry = {}
+        valuePool[index] = entry
+    end
+
+    entry.value = value
+    entry.priority = priority or 1
+    values[index] = entry
 end
 
 return ActorEvent
