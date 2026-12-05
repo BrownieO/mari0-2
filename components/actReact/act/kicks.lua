@@ -18,13 +18,10 @@ function kicks:bottomContact(dt, actorEvent, obj2)
 end
 
 function kicks:resolve(dir, obj2, actorEvent)
-    if self.kickDebounce then
-        return
-    end
-    if not obj2:hasComponent("actReact.tag.kickable") then
-        return
-    end
-    if self.actor.invincibility then
+    if self.kickDebounce
+	or not obj2:hasComponent("actReact.tag.kickable")
+    or self.actor.invincibility
+	or obj2.doesUpdate == false then
         return
     end
 

@@ -34,6 +34,10 @@ function portalGun:closePortals()
 end
 
 function portalGun:click(dt, actorEvent, button)
+	if self.actor.pickup then
+		playSound("object_use_stop")
+		return
+	end
     if button == 1 or button == 2 then
         local hasCrosshair = self.actor:hasComponent("valve.crosshair")
 
@@ -93,6 +97,14 @@ function portalGun:click(dt, actorEvent, button)
             crosshair:shoot(color)
         end
     end
+end
+
+function portalGun:grabSuccess()
+	playSound("object_use", 0.5)
+end
+
+function portalGun:grabFailure()
+	playSound("object_use_failure", 0.5)
 end
 
 return portalGun

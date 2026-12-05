@@ -89,11 +89,13 @@ end
 
 function truffleShuffle:kicked(dt, actorEvent, dir)
     self.actor.speed[1] = self.kickSpeed*dir
+	self.actor.launched = true
 	playSound("knock")
 end
 
 function truffleShuffle:unkicked()
     self.actor.speed[1] = 0
+	self.actor.launched = false
 	playSound("stomp")
 end
 

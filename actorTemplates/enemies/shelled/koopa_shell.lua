@@ -54,6 +54,8 @@ return {
             wiggleFrameTime = { 1 / 30 },
         },
         ["actReact.tag.kickable"] = {},
+		["actReact.tag.useable"] = {},
+        ["actReact.react.grabbable"] = {},		
         ["actReact.react.sinksOnLava"] = {},
         ["actReact.react.isHurtByStar"] = {},
         ["actReact.react.transforms"] = {

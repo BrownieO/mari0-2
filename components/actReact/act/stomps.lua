@@ -20,7 +20,7 @@ function stomps:resolve(obj2, actorEvent)
         return
     end
 
-    if self.actor.cache.speed[2] > 0 or self.actor.cache.y + self.actor.height <= obj2.cache.y then
+    if (self.actor.cache.speed[2] > 0) or (self.actor.cache.y + self.actor.height) <= obj2.cache.y then
         self.stompDebounce = true
         self.actor.y = obj2.y - self.actor.height
         self.actor.speed[2] = -getRequiredSpeed(VAR("enemyBounceHeight"))

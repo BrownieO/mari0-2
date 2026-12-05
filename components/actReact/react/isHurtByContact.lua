@@ -19,13 +19,15 @@ end
 
 function isHurtByContact:resolve(dir, obj2)
     local hurtsByContactComponent = obj2:hasComponent("actReact.act.hurtsByContact")
-    if hurtsByContactComponent and hurtsByContactComponent[dir] then
-    if self.actor.cache.speed[2] > 0 or self.actor.invincibility or self.actor.iFramed then
-        return
-    end
-        if not hurtsByContactComponent.onlyWhenMoving or obj2.cache.speed[1] ~= 0 then
-            self.actor:event("getHurt")
-        end
+    if hurtsByContactComponent
+	and not hurtsByContactComponent.disabled
+	and hurtsByContactComponent[dir]
+	and not (self.actor.cache.speed[2] > 0)
+	and not self.actor.invincibility
+	and not self.actor.iFramed
+	and (not hurtsByContactComponent.onlyWhenMoving
+	or obj2.cache.speed[1] ~= 0) then
+		self.actor:event("getHurt")
     end
 end
 
