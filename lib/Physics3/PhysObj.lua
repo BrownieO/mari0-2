@@ -225,12 +225,26 @@ function PhysObj:bottomColResolve(obj, x, y)
 	return false
 end
 
-function PhysObj:fireContactEvents(obj)
-	self:anyContact(obj)
-	self:leftContact(obj)
-	self:rightContact(obj)
-	self:topContact(obj)
-	self:bottomContact(obj)
+local function edgeIntersectsRectangle(x1, y1, x2, y2, obj)
+	return x1 <= obj.x+obj.width and x2 >= obj.x
+		and y1 <= obj.y+obj.height and y2 >= obj.y
+end
+
+function PhysObj:fireContactEvents(obj2)
+	self:anyContact(obj2)
+
+	if edgeIntersectsRectangle(self.x, self.y, self.x, self.y+self.height, obj2) then
+		self:leftContact(obj2)
+	end
+	if edgeIntersectsRectangle(self.x+self.width, self.y, self.x+self.width, self.y+self.height, obj2) then
+		self:rightContact(obj2)
+	end
+	if edgeIntersectsRectangle(self.x, self.y, self.x+self.width, self.y, obj2) then
+		self:topContact(obj2)
+	end
+	if edgeIntersectsRectangle(self.x, self.y+self.height, self.x+self.width, self.y+self.height, obj2) then
+		self:bottomContact(obj2)
+	end
 end
 
 function PhysObj:resolveCollisions()
