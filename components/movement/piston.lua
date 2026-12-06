@@ -20,6 +20,7 @@ function piston:initialize(actor, args)
 	self.starty = self.actor.y
 	self.pistontimer = 0
 	self.pistonstate = "retracting"
+	self.hurtComponent = self.actor:hasComponent("actReact.act.hurtsByContact")
 end
 
 function piston:inrange(i, a, b, include)
@@ -103,8 +104,8 @@ function piston:update(dt)
 			end
 		end
 
-		if self.inactiveOnRetracted and self.actor.x == self.startx and self.actor.y == self.starty then
-			self.actor.active = false
+		if self.hurtComponent and self.inactiveOnRetracted and self.actor.x == self.startx and self.actor.y == self.starty then
+			self.hurtComponent.disabled = true
 		end
 
 		if self.pistontimer > self.pistonRetractTime then
@@ -124,7 +125,9 @@ function piston:update(dt)
 			if not self.dontPistonNearPlayer or not playernear then
 				self.pistontimer = 0
 				self.pistonstate = "extending"
-				self.actor.active = true
+				if self.hurtComponent then
+					self.hurtComponent.disabled = false
+				end
 			end
 		end
 	end
