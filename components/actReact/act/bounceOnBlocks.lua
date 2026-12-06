@@ -1,15 +1,12 @@
 local Component = require("class.Component")
 local bounceOnBlocks = class("actReact.act.bounceOnBlocks", Component)
 
-bounceOnBlocks.argList = {
-    { "dontBreak", "boolean", false },
-}
-
 function bounceOnBlocks:bottomCollision(dt, actorEvent, obj2)
     if obj2.tile then
         if obj2.tile.props.noteblock then
             self.actor.world:bounceOnBlock(obj2, self.actor)
 
+			--Currently, it is not necessary to specify jump held functionality to Y force
             if obj2.tile.props.noteblockForceY then
                 self.actor.speed[2] = -getRequiredSpeed(obj2.tile.props.noteblockForceY)
             else
