@@ -2,41 +2,48 @@ local Component = require "class.Component"
 local using = class("valve.using", Component)
 
 local USE_RANGE = 18
+local twoRoot = math.sqrt(2)
 
-function using:throw(actorEvent, xcenter, ycenter, power)
+function using:throw(actorEvent, xvec, yvec, power)
 	if self.actor.pickup then
-		self.actor.pickup.x = xcenter - self.actor.pickup.width/2
-		self.actor.pickup.y = ycenter - self.actor.pickup.height/2
+		local pickup = self.actor.pickup
+		local releaseDistance = math.max(pickup.width, pickup.height) * twoRoot
+		local xcenter = self.actor.x + self.actor.width/2 + xvec * releaseDistance
+		local ycenter = self.actor.y + self.actor.height/2 + yvec * releaseDistance
+		pickup.x = xcenter - pickup.width/2
+		pickup.y = ycenter - pickup.height/2
 		
-		self.actor.pickup.speed[1] = self.actor.cache.speed[1] + math.cos(self.actor.aimingAngle) * power
-		self.actor.pickup.speed[2] = self.actor.cache.speed[2] + math.sin(self.actor.aimingAngle) * power
-
-		self.actor.pickup.collisionMask = self.actor.pickup:hasComponent("actReact.react.grabbable").originalMask
+		pickup.speed[1] = xvec * power + self.actor.cache.speed[1]
+		pickup.speed[2] = yvec * power + self.actor.cache.speed[2]
 		
 		actorEvent:bind("after", function(actor)
-			self.actor.pickup.doesUpdate = true	
+			pickup.doesUpdate = true
+			pickup.collisionMask = pickup:hasComponent("actReact.react.grabbable").originalMask
 			self.actor.pickup = nil
 		end)
+		self.actor:event("grabEnd")
 		return true
 	end
 end
 
 function using:click(dt, actorEvent, button)
-	local xcenter = self.actor.x + self.actor.width/2 + math.cos(self.actor.aimingAngle)*USE_RANGE
-	local ycenter = self.actor.y + self.actor.height/2 + math.sin(self.actor.aimingAngle)*USE_RANGE
+	local xvec = math.cos(self.actor.aimingAngle)
+	local yvec = math.sin(self.actor.aimingAngle)
 
 	if button == 1 then
-		self:throw(actorEvent, xcenter, ycenter, 160)
+		self:throw(actorEvent, xvec, yvec, 160)
 	elseif button == 2 then
-		self:throw(actorEvent, xcenter, ycenter, 0)
+		self:throw(actorEvent, xvec, yvec, 0)
 	end
 end
 
 function using:use(dt, actorEvent)
-	local xcenter = self.actor.x + self.actor.width/2 + math.cos(self.actor.aimingAngle)*USE_RANGE
-	local ycenter = self.actor.y + self.actor.height/2 + math.sin(self.actor.aimingAngle)*USE_RANGE
+	local xvec = math.cos(self.actor.aimingAngle)
+	local yvec = math.sin(self.actor.aimingAngle)
+	local xcenter = self.actor.x + self.actor.width/2 + xvec * USE_RANGE
+	local ycenter = self.actor.y + self.actor.height/2 + yvec * USE_RANGE
 	
-	if self:throw(actorEvent, xcenter, ycenter, 0) then return end --if you're holding something, throw and finish
+	if self:throw(actorEvent, xvec, yvec, 0) then return end --if you're holding something, throw and finish
 	
 	for _, obj2 in ipairs(self.actor.world.actors) do
 		if self.actor ~= obj2 then
@@ -65,7 +72,13 @@ function using:update()
 end
 
 -- function using:draw()
-    -- love.graphics.rectangle("fill", xcenter - USE_RANGE/2, ycenter - USE_RANGE/2, USE_RANGE, USE_RANGE)
+	-- local size = 12
+	-- local range = size*math.sqrt(2)
+	-- local xvec = math.cos(self.actor.aimingAngle)
+	-- local yvec = math.sin(self.actor.aimingAngle)
+	-- local xcenter = self.actor.x + self.actor.width/2 + xvec * range
+	-- local ycenter = self.actor.y + self.actor.height/2 + yvec * range
+    -- love.graphics.rectangle("line", xcenter - size/2, ycenter - size/2, size, size)
 -- end
 
 return using

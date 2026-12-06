@@ -35,7 +35,6 @@ end
 
 function portalGun:click(dt, actorEvent, button)
 	if self.actor.pickup then
-		playSound("object_use_stop")
 		return
 	end
     if button == 1 or button == 2 then
@@ -97,6 +96,10 @@ function portalGun:click(dt, actorEvent, button)
             crosshair:shoot(color)
         end
     end
+end
+
+function portalGun:grabEnd(dt, actorEvent, button)
+	playSound("object_use_stop", 0.5)
 end
 
 function portalGun:grabSuccess()
