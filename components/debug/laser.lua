@@ -1,6 +1,9 @@
 local Component = require "class.Component"
 local laser = class("debug.laser", Component)
 local pi = math.pi
+local cos = math.cos
+local sin = math.sin
+local atan2 = math.atan2
 
 function laser:initialize(actor, args)
     Component.initialize(self, actor, args)
@@ -42,9 +45,14 @@ function laser:update(dt)
 		local tile = layer:getTile(tileX, tileY)
 		if tile and tile.props and tile.props.reflective then
 			if iterations < maxIterations then
+				local ix = cos(angle)
+				local iy = sin(angle)
 				local tangent = tile:getSideAngle(blockSide)
-				local normal = tangent - pi / 2
-				angle = 2 * normal - angle - pi
+				local nx = sin(tangent)
+				local ny = -cos(tangent)
+				local rx, ry = reflection(ix, iy, nx, ny)
+
+				angle = atan2(ry, rx)
 				originX = worldX
 				originY = worldY
 				goto recurse
