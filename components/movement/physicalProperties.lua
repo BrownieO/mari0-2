@@ -44,14 +44,12 @@ function physicalProperties:resolve(actorEvent, dir, obj2)
     if self.bounciness == 0 or math.abs(self.actor.cache.speed[2]) < 4 or normalSpeed >= 0 then
         actorEvent.returns = false
     else
-        self.nx = nx
-        self.ny = ny
         self.actor.speed[1], self.actor.speed[2] = bounceFormula(
             normalSpeed,
             self.actor.cache.speed[1],
             self.actor.cache.speed[2],
-            self.nx,
-            self.ny,
+            nx,
+            ny,
             self.bounciness
         )
         actorEvent.returns = true

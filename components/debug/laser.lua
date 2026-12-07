@@ -1,0 +1,65 @@
+local Component = require "class.Component"
+local laser = class("debug.laser", Component)
+local pi = math.pi
+
+function laser:initialize(actor, args)
+    Component.initialize(self, actor, args)
+    self.actor.angle = 23*math.pi/60
+end
+
+local function reflection(ix, iy, nx, ny)
+    return ix - 2 * (ix * nx) * nx,
+		   iy - 2 * (iy * ny) * ny
+end
+
+function laser:update(dt)
+	self.actor.angle = self.actor.angle + pi/720
+
+    local iterations = 0
+	local maxIterations = 4
+	local originX = self.actor.x + self.actor.width/2
+	local originY = self.actor.y + self.actor.height/2
+	local angle = self.actor.angle
+	
+	self.points = {}
+	
+	::recurse::
+    iterations = iterations + 1
+    prof.push("Raycast")
+    local layer, tileX, tileY, worldX, worldY, blockSide = self.actor.world:rayCast(
+        originX/self.actor.world.tileSize,
+        originY/self.actor.world.tileSize,
+        angle
+    )
+    prof.pop()
+	
+	if layer then
+	    worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
+		table.insert(self.points, originX)
+		table.insert(self.points, originY)
+		table.insert(self.points, worldX)
+		table.insert(self.points, worldY)
+		local tile = layer:getTile(tileX, tileY)
+		if tile and tile.props and tile.props.reflective then
+			if iterations < maxIterations then
+				local tangent = tile:getSideAngle(blockSide)
+				local normal = tangent - pi / 2
+				angle = 2 * normal - angle - pi
+				originX = worldX
+				originY = worldY
+				goto recurse
+			end
+		end
+	end
+end
+
+function laser:draw()
+	if #self.points >= 4 then
+	    love.graphics.push()
+		love.graphics.setColor(1, 0, 0)
+		love.graphics.line(self.points)
+		love.graphics.pop()
+	end
+end
+
+return laser

@@ -119,9 +119,9 @@ tiles[39] = {
 	nonPortalable = true
 }
 tiles[40] = {
-	name = "Grating",
+	name = "Grate",
     collision = templates.cube,
-	grating = true
+	grate = true
 }
 tiles[41] = {
 	name = "Water",
