@@ -7,6 +7,11 @@ physicalProperties.argList = {
 	{"bounciness", "number", 0}
 }
 
+function physicalProperties:initialize(actor, args)
+    Component.initialize(self, actor, args)
+    self.dt = 0
+end
+
 function physicalProperties:bottomCollision(dt, actorEvent, obj2)
     self:resolve(actorEvent, 1, obj2)
 end
@@ -27,32 +32,33 @@ local function bounceFormula(vx, vy, nx, ny, e)
 end
 
 function physicalProperties:resolve(actorEvent, dir, obj2)
-	if self.bounciness == 0 or math.abs(self.actor.cache.speed[2]) < 2 then
+	if self.bounciness == 0 or math.abs(self.actor.cache.speed[2]) < 4 then
 		actorEvent.returns = false
-		return
-	end
-	local angle
-	if obj2.tile then
-		angle = obj2.tile:getSideAngle(dir)
 	else
-		angle = (dir-1)*gradToRad
+		local angle
+		if obj2.tile then
+			angle = obj2.tile:getSideAngle(dir)
+		else
+			angle = (dir-1)*gradToRad
+		end
+		self.nx = math.sin(angle)
+		self.ny = -math.cos(angle)
+		self.actor.speed[1], self.actor.speed[2] = bounceFormula(
+			self.actor.speed[1],
+			self.actor.speed[2],
+			self.nx,
+			self.ny,
+			self.bounciness
+		)
+		actorEvent.returns = true
 	end
-	self.nx = math.sin(angle)
-    self.ny = -math.cos(angle)
-	self.actor.speed[1], self.actor.speed[2] = bounceFormula(
-		self.actor.speed[1],
-		self.actor.speed[2],
-		self.nx,
-		self.ny,
-		self.bounciness
-	)
-	actorEvent.returns = true
+	if self.friction ~= 0 and math.abs(self.actor.cache.speed[1]) >= 1 and dir == 1 then
+		self.actor:friction(self.dt, self.friction)
+	end
 end
 
 function physicalProperties:update(dt)
-	if self.friction ~= 0 and math.abs(self.actor.cache.speed[2]) <= 2 then
-		self.actor:friction(dt, self.friction)
-	end
+	self.dt = dt
 end
 
 return physicalProperties
