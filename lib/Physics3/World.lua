@@ -864,12 +864,17 @@ local function rayCastGetColSide(side, stepX, stepY)
     end
 end
 
-function World:rayCast(x, y, dir) -- Uses code from http://lodev.org/cgtutor/raycasting.html - thanks!
-    local rayPosX = x+1
+--- Cast a ray by traversing the grid of each layer
+-- A hardcoded finite length can be cast inside or outside of the map
+-- Uses DDA. Code from http://lodev.org/cgtutor/raycasting.html - thanks!
+function World:rayCast(x, y, dir)
+    -- Set the origin and orientation
+	local rayPosX = x+1 -- Adhere to Lua 1-indexing
     local rayPosY = y+1
     local rayDirX = math.cos(dir)
     local rayDirY = math.sin(dir)
 
+	-- Get the origin square
     local mapX = math.floor(rayPosX)
     local mapY = math.floor(rayPosY)
 
@@ -878,14 +883,17 @@ function World:rayCast(x, y, dir) -- Uses code from http://lodev.org/cgtutor/ray
     local wasInMap = false
 
     if not self:inMap(mapX, mapY) then
-        -- Check if the ray will return inMap
+        -- Failure-biased check for guaranteed failure:
+		-- 1. The ray's origin is outside of the map
+		-- 2. The ray points away from it
+		-- Easy: just check if a finite line hits the map
         local xStart = self:getXStart()
         local yStart = self:getYStart()
         local xEnd = self:getXEnd()
         local yEnd = self:getYEnd()
 
         local rayPos2X = rayPosX + rayDirX*100000
-        local rayPos2Y = rayPosY + rayDirY*100000 -- GOOD CODE (todo? may be fine)
+        local rayPos2Y = rayPosY + rayDirY*100000
 
         if not rectangleOnLine(xStart, yStart, xEnd-xStart+1, yEnd-yStart+1, rayPosX, rayPosY, rayPos2X, rayPos2Y) then
             return false
@@ -893,6 +901,9 @@ function World:rayCast(x, y, dir) -- Uses code from http://lodev.org/cgtutor/ray
 
         startedOutOfMap = true
     end
+
+	-- initial length of ray from origin to first x or y-side
+    local sideDistX, sideDistY
 
     -- length of ray from one x or y-side to next x or y-side
     local deltaDistX = math.sqrt(1 + (rayDirY * rayDirY) / (rayDirX * rayDirX))
@@ -903,7 +914,6 @@ function World:rayCast(x, y, dir) -- Uses code from http://lodev.org/cgtutor/ray
 
     local hit = false -- was there a wall hit?
     local side -- was a NS or a EW wall hit?
-    local sideDistX, sideDistY
     -- calculate step and initial sideDist
     if rayDirX < 0 then
         stepX = -1
@@ -924,7 +934,7 @@ function World:rayCast(x, y, dir) -- Uses code from http://lodev.org/cgtutor/ray
     local firstCheck = true
 
     -- perform DDA
-    local maxIterations = 10000
+    local maxIterations = 6250
     local iterations = 0
     while not hit and iterations < maxIterations do
         iterations = iterations + 1

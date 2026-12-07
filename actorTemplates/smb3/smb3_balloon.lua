@@ -1,45 +1,18 @@
-return {
-    width = 16,
-    height = 16,
+local base = extend("smb3/smb3_big.lua")
 
-    img = "characters/smb3_mario/balloon.png",
-    quadWidth = 32,
-    quadHeight = 32,
-    centerX = 16,
-    centerY = 16,
+base.width = 16
+base.height = 16
+base.img = "characters/smb3_mario/balloon.png"
+base.quadWidth = 32
+base.quadHeight = 32
+base.centerX = 16
+base.centerY = 16
 
-    dontAutoQuad = true,
-    dontShowOnEditor = true,
+base.components["smb3.animation"] = nil
+base.components["smb3.movement"] = nil
+base.components["smb3.jumping"] = nil
+base.components["smb3.swimming"] = nil
+base.components["smb3.ducking"] = nil
+base.components["smb3.eightWay"] = {}
 
-    collisionGroup = VAR("collisionCategories").PLAYER,
-    collisionMask = VAR("collisionMasks").PLAYER,
-
-    components = {
-        ["misc.palettable"] = {
-            imgPalette = {
-                { 255, 204, 197 },
-                { 181, 49, 32 },
-                { 0, 0, 0 },
-            },
-        },
-        ["smb3.eightWay"] = {},
-
-        ["misc.unrotate"] = {},
-        ["misc.crosshair"] = {},
-        ["misc.portalGun"] = {},
-        ["misc.stomps"] = {},
-        ["misc.kicks"] = {},
-        ["misc.isHurtByContact"] = {},
-        ["misc.collectsCoins"] = {},
-        ["misc.bumpsBlocks"] = {},
-        ["actReact.act.bounceOnBlocks"] = {},
-        ["misc.collectsPowerUps"] = {},
-        ["misc.shrinksWhenHurt"] = {},
-        ["misc.losesLife"] = { on = "getKilled" },
-        ["smb3.star"] = {},
-        ["sm64.metal"] = {},
-        ["smb3.iFrames"] = {},
-        ["misc.isKilledByLava"] = {},
-        ["misc.isWarped"] = {},
-    },
-}
+return base
