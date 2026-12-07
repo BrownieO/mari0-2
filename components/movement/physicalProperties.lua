@@ -52,7 +52,7 @@ function physicalProperties:resolve(actorEvent, dir, obj2)
 		)
 		actorEvent.returns = true
 	end
-	if self.friction ~= 0 and math.abs(self.actor.cache.speed[1]) >= 1 and dir == 1 then
+	if self.friction ~= 0 and math.abs(self.actor.cache.speed[1]) > 0 and dir == 1 then
 		self.actor:friction(self.dt, self.friction)
 	end
 end
