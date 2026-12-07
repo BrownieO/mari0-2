@@ -8,34 +8,45 @@ physicalProperties.argList = {
 }
 
 function physicalProperties:bottomCollision(dt, actorEvent, obj2)
-    self:resolve(1, obj2)
+    self:resolve(actorEvent, 1, obj2)
 end
 function physicalProperties:leftCollision(dt, actorEvent, obj2)
-    self:resolve(2, obj2)
+    self:resolve(actorEvent, 2, obj2)
 end
 function physicalProperties:topCollision(dt, actorEvent, obj2)
-    self:resolve(3, obj2)
+    self:resolve(actorEvent, 3, obj2)
 end
 function physicalProperties:rightCollision(dt, actorEvent, obj2)
-    self:resolve(4, obj2)
+    self:resolve(actorEvent, 4, obj2)
 end
 
-local function bounceFormula(x, nx, e)
-	return x - (1 + e) * (x * nx) * nx
+local function bounceFormula(vx, vy, nx, ny, e)
+	local normalSpeed = vx * nx + vy * ny
+	return vx - (1 + e) * normalSpeed * nx,
+		vy - (1 + e) * normalSpeed * ny
 end
 
-function physicalProperties:resolve(dir, obj2)
-	if self.bounciness == 0 or not dir then return end
-	local angle = 0
+function physicalProperties:resolve(actorEvent, dir, obj2)
+	if self.bounciness == 0 or math.abs(self.actor.cache.speed[2]) < 2 then
+		actorEvent.returns = false
+		return
+	end
+	local angle
 	if obj2.tile then
 		angle = obj2.tile:getSideAngle(dir)
 	else
 		angle = (dir-1)*gradToRad
 	end
-	local nx = math.sin(angle)
-    local ny = math.cos(angle)
-	self.actor.speed[1] = bounceFormula(self.actor.speed[1], nx, self.bounciness)
-	self.actor.speed[2] = bounceFormula(self.actor.speed[2], ny, self.bounciness)
+	self.nx = math.sin(angle)
+    self.ny = -math.cos(angle)
+	self.actor.speed[1], self.actor.speed[2] = bounceFormula(
+		self.actor.speed[1],
+		self.actor.speed[2],
+		self.nx,
+		self.ny,
+		self.bounciness
+	)
+	actorEvent.returns = true
 end
 
 function physicalProperties:update(dt)

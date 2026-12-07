@@ -244,6 +244,7 @@ function Tile:getProminentColor()
 end
 
 function Tile:getSideAngle(side)
+	side = (side - 1) % (#self.collision / 2) + 1
 	local point = side*2-1
 	local nextPoint = point+2
 

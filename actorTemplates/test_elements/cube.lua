@@ -16,6 +16,6 @@ return {
 		["actReact.act.stomps"] = {},
 		["actReact.tag.useable"] = {},
 		["actReact.react.grabbable"] = {},
-		["movement.physicalProperties"] = {friction = 0, bounciness = 1}
+		["movement.physicalProperties"] = {friction = 40 * 9.8 * 16 * 0.25, bounciness = 0.2}
 	}
 }
