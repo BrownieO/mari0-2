@@ -912,8 +912,8 @@ function World:rayCast(x, y, dir)
     -- what direction to step in x or y-direction (either +1 or -1)
     local stepX, stepY
 
-    local hit = false -- was there a wall hit?
-    local side -- was a NS or a EW wall hit?
+    local hit = false -- if there was a wall hit
+    local side -- if it was a NS or a EW wall hit
     -- calculate step and initial sideDist
     if rayDirX < 0 then
         stepX = -1
