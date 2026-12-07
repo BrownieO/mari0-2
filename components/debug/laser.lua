@@ -11,15 +11,16 @@ function laser:initialize(actor, args)
 end
 
 local function reflection(ix, iy, nx, ny)
-    return ix - 2 * (ix * nx) * nx,
-		   iy - 2 * (iy * ny) * ny
+    local dot = ix * nx + iy * ny
+    return ix - 2 * dot * nx,
+           iy - 2 * dot * ny
 end
 
 function laser:update(dt)
-	self.actor.angle = self.actor.angle + pi/720
+	self.actor.angle = self.actor.angle + pi/(360*12)
 
     local iterations = 0
-	local maxIterations = 4
+	local maxIterations = 16
 	local originX = self.actor.x + self.actor.width/2
 	local originY = self.actor.y + self.actor.height/2
 	local angle = self.actor.angle
@@ -53,8 +54,8 @@ function laser:update(dt)
 				local rx, ry = reflection(ix, iy, nx, ny)
 
 				angle = atan2(ry, rx)
-				originX = worldX
-				originY = worldY
+				originX = worldX + rx
+				originY = worldY + ry
 				goto recurse
 			end
 		end
