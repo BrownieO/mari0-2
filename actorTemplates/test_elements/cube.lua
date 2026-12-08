@@ -2,7 +2,7 @@ return {
     width = 12,
     height = 12,
 
-    img = "img/actors/cube.png",
+    img = "img/actors/test_elements/cube.png",
     quadWidth = 12,
     quadHeight = 12,
     centerX = 6,

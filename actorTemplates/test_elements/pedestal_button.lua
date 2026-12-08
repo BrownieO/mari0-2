@@ -2,7 +2,7 @@ return {
     width = 16,
     height = 16,
 
-    img = "img/actors/pedestal_button.png",
+    img = "img/actors/test_elements/pedestal_button.png",
     quadWidth = 16,
     quadHeight = 16,
     centerX = 8,
@@ -14,6 +14,6 @@ return {
 
     components = {
 		["actReact.tag.useable"] = {},
-		["actReact.react.pedestalButton"] = {},
+		["actReact.react.funcButton"] = {},
 	}
 }

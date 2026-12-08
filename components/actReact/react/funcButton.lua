@@ -1,19 +1,19 @@
 local Component = require("class.Component")
-local pedestalButton = class("actReact.act.pedestalButton", Component)
+local funcButton = class("actReact.act.funcButton", Component)
 
-pedestalButton.argList = {
+funcButton.argList = {
     {"delay", "number", 1.1},
     {"preventFastReset", "boolean", false},
 }
 
-function pedestalButton:initialize(actor, args)
+function funcButton:initialize(actor, args)
 	Component.initialize(self, actor, args)
 	self.actor.timer = self.delay
 	self.on = false
 	self.actor.quad = self.actor.quads[1]
 end
 
-function pedestalButton:used()
+function funcButton:used()
 	if self.preventFastReset and self.actor.timer < self.delay then return end
 	self.actor.timer = 0
 	self.on = true
@@ -21,7 +21,7 @@ function pedestalButton:used()
 	playSound("pedestal_button_down", 0.3)
 end
 
-function pedestalButton:update(dt)
+function funcButton:update(dt)
 	if self.actor.timer < self.delay then
 		self.actor.timer = self.actor.timer + dt
 	elseif self.on then
@@ -31,4 +31,4 @@ function pedestalButton:update(dt)
 	end
 end
 
-return pedestalButton
+return funcButton
