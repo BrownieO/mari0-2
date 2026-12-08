@@ -17,7 +17,7 @@ local function reflection(ix, iy, nx, ny)
 end
 
 function laser:update(dt)
-	self.actor.angle = self.actor.angle + pi/(360*12)
+	self.actor.angle = self.actor.angle + pi/(360*6)
 
     local iterations = 0
 	local maxIterations = 16

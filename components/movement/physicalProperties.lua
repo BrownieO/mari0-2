@@ -40,14 +40,16 @@ function physicalProperties:resolve(actorEvent, dir, obj2)
     local nx = math.sin(angle)
     local ny = -math.cos(angle)
 
-    local normalSpeed = self.actor.cache.speed[1] * nx + self.actor.cache.speed[2] * ny
-    if self.bounciness == 0 or math.abs(self.actor.cache.speed[2]) < 4 or normalSpeed >= 0 then
+    local normalSpeedCache = self.actor.cache.speed[1] * nx + self.actor.cache.speed[2] * ny
+    local normalSpeedReal = self.actor.speed[1] * nx + self.actor.speed[2] * ny
+	
+    if self.bounciness == 0 or normalSpeedCache >= 0 or normalSpeedReal >= 0 then -- Prevent bounces towards the normal
         actorEvent.returns = false
     else
         self.actor.speed[1], self.actor.speed[2] = bounceFormula(
-            normalSpeed,
-            self.actor.cache.speed[1],
-            self.actor.cache.speed[2],
+            normalSpeedReal,
+            self.actor.speed[1],
+            self.actor.speed[2],
             nx,
             ny,
             self.bounciness
