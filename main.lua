@@ -7,10 +7,6 @@ require "loop"
 local Game, Editor, Menus
 
 function love.load(arg)
-	if lovetest.detect(arg) then
-		lovetest.run()
-	end
-
     require "util"
 
     love.window.setMode(400*VAR("scale"), 224*VAR("scale"), {
@@ -20,6 +16,10 @@ function love.load(arg)
         minwidth = 243*VAR("scale"),
         minheight = 165*VAR("scale"),
     })
+
+	if lovetest.detect(arg) then
+		lovetest.run()
+	end
 
     love.graphics.setDefaultFilter("nearest", "nearest")
 

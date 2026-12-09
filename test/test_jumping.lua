@@ -1,8 +1,9 @@
 class = require("lib.middleclass")
 local jumping = require("components.smb3.jumping")
 local ActorState = require("class.ActorState")
-function playSound(...)
-    print(...)
+
+function playSound()
+    return
 end
 
 controls3 = class("Controls3")
@@ -49,7 +50,7 @@ end
 
 ---
 
-function test_jump_air()
+local function jump_air()
     local myActor = Actor:new("myActor")
     myActor.onGround = false
     myActor.cache.onGround = false
@@ -58,7 +59,7 @@ function test_jump_air()
     lunatest.assert_equal(myActor.speed[2], 0)
 end
 
-function test_jump_ground()
+local function jump_ground()
     local myActor = Actor:new("myActor")
     myActor.onGround = true
     myActor.cache.onGround = true
@@ -67,7 +68,7 @@ function test_jump_ground()
     lunatest.assert_not_equal(myActor.speed[2], 0)
 end
 
-function test_jump_velocities()
+local function jump_velocities()
     local myActor = Actor:new("myActor")
 
     myActor.onGround = true
@@ -90,4 +91,10 @@ function test_jump_velocities()
     myActor.speed[1] = hexToPps("0300") + hexToPps("0001")
     myActor.components.jumping:jump()
     lunatest.assert_equal(myActor.speed[2], -hexToPps("03F0"))
+end
+
+function test_jump()
+	jump_air()
+	jump_ground()
+	jump_velocities()
 end
