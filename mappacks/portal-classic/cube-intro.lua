@@ -117,12 +117,12 @@ return {
     entities = {
         {type = "spawn", x = 5, y = 6},
         {type = "cube", x = 15.5, y = 8},
-        {type = "floor_button", x = 10.5, y = 11, components = {["actReact.react.trigger"] = {}}},
+        {type = "floor_button", x = 10, y = 11},
         {type = "testchamber_door", x = 22, y = 13},
         {type = "testchamber_door", x = 42, y = 13},
         {type = "testchamber_door", x = 44, y = 13},
-        {type = "floor_button", x = 43.5, y = 8},
-        {type = "floor_button", x = 36.5, y = 13},
+        {type = "floor_button", x = 43, y = 8},
+        {type = "floor_button", x = 36, y = 13},
         {type = "cube", x = 29.5, y = 7},
         {type = "debug_winchest", x = 58, y = 13}
     }

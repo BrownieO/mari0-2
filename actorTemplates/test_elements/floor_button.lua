@@ -7,6 +7,7 @@ return {
     quadHeight = 5,
     centerX = 16,
     centerY = 2.5,
+    spawnOffsetX = 1/2,
 
 	static = true,
     collisionGroup = 0,
