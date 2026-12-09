@@ -18,8 +18,8 @@ function Actor:initialize()
     self.components = {
         jumping = jumping:new(self),
     }
-    self.cache = { speed = { 0, 0 } }
-    self.speed = { 0, 0 }
+    self.cache = {speed = {0, 0}}
+    self.speed = {0, 0}
 end
 
 function Actor:registerState(name, func)
