@@ -11,7 +11,7 @@ return {
 	entities = {
 		{type="spawn", x=1, y=1},
 		{type="goomba", x=1, y=1},
-		{type="goomba", x=2, y=1, {["movement.truffleShuffle"] = {maxSpeed = 80}}},
-		{type="goomba", x=3, y=1, {["movement.truffleShuffle"] = {maxSpeed = 20}}},
+		{type="goomba", x=2, y=1, components = {["movement.truffleShuffle"] = {maxSpeed = 80}}},
+		{type="goomba", x=3, y=1, components = {["movement.truffleShuffle"] = {maxSpeed = 20}}},
 	}
 }

@@ -15,11 +15,7 @@ local Level = require("class.Level")
 local level = Level:new("test/sample-level.lua")
 
 function test_actor_customization()
-	for _, v in ipairs(level.objects[3].components) do
-		if v.class.name == "movement.truffleShuffle" then
-			print(v.maxSpeed)
-		end
-	end
-	--lunatest.assert_equal(level.objects[2].components["movement.truffleShuffle"].maxSpeed, 80)
-	--lunatest.assert_equal(level.objects[3].components["movement.truffleShuffle"].maxSpeed, 20)
+	lunatest.assert_equal(level.objects[1]:hasComponent("movement.truffleShuffle").maxSpeed, 32)
+	lunatest.assert_equal(level.objects[2]:hasComponent("movement.truffleShuffle").maxSpeed, 80)
+	lunatest.assert_equal(level.objects[3]:hasComponent("movement.truffleShuffle").maxSpeed, 20)
 end
