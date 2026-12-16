@@ -82,13 +82,15 @@ return {
         {type = "floor_button", x = 10, y = 11, name = "button1"},
         {type = "testchamber_door", x = 22, y = 13, name = "door1"},
         {type = "cube", x = 29.5, y = 7},
-        {type = "floor_button", x = 36, y = 13},
-        {type = "testchamber_door", x = 42, y = 13},
-        {type = "floor_button", x = 43, y = 8},
-        {type = "testchamber_door", x = 44, y = 13},
+        {type = "floor_button", x = 36, y = 13, name = "button2"},
+        {type = "testchamber_door", x = 42, y = 13, name = "door2"},
+        {type = "floor_button", x = 43, y = 8, name = "button3"},
+        {type = "testchamber_door", x = 44, y = 13, name = "door3"},
         {type = "debug_winchest", x = 58, y = 13}
     },
 	links = {
-		{"button1", "door1"}
+		{"button1", "door1"},
+		{"button2", "door2"},
+		{"button3", "door3"}
 	}
 }
