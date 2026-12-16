@@ -47,6 +47,7 @@ function Level:loadLevel(data)
     self.spawnList = {}
 	self.exitList = {}
 	self.entitiesInBlocks = {}
+	self.linkList = {}
     -- Parse entities
     for _, entity in ipairs(self.data.entities) do
         local actorTemplate = actorTemplates[entity.type]
@@ -77,6 +78,7 @@ function Level:loadLevel(data)
 					x = entity.x + spawnOffsetX,
 					y = entity.y + spawnOffsetY,
 					customProperties = entity.components,
+					name = entity.name
 				})
 			end
         end
@@ -238,6 +240,15 @@ function Level:spawnActors(untilX)
         local actor = Actor:new(self, x, y, toSpawn.actorTemplate, toSpawn.customProperties)
 
         table.insert(self.actors, actor)
+		if toSpawn.name then
+			self.linkList[toSpawn.name] = actor
+		end
+		
+		for _, link in ipairs(self.data.links) do
+			if self.linkList[link[1]] and self.linkList[link[2]] then
+				self.linkList[link[1]]:event("addOutput", dt, self.linkList[link[2]])
+			end
+		end
 
         self.spawnI = self.spawnI + 1
 

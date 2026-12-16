@@ -11,7 +11,7 @@ function trigger:initialize(actor, args)
     self.on = false
 end
 
-function trigger:addOutput(obj)
+function trigger:addOutput(dt, actorEvent, obj)
 	table.insert(self.outTable, obj)
 end
 
