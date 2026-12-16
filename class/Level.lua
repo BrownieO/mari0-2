@@ -245,8 +245,9 @@ function Level:spawnActors(untilX)
 		end
 		
 		for _, link in ipairs(self.data.links) do
-			if self.linkList[link[1]] and self.linkList[link[2]] then
+			if not link[3] and self.linkList[link[1]] and self.linkList[link[2]] then
 				self.linkList[link[1]]:event("addOutput", dt, self.linkList[link[2]])
+				link[3] = true
 			end
 		end
 
