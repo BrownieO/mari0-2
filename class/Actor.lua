@@ -197,8 +197,8 @@ function Actor:loadActorTemplate(actorTemplate)
             end
         end
         
-        if self.customProperties.components and self.customProperties.components[name] then
-            for customKey, customValue in pairs(self.customProperties.components[name]) do
+        if self.customProperties and self.customProperties[name] then
+            for customKey, customValue in pairs(self.customProperties[name]) do
                 finalArgs[customKey] = customValue
             end
         end

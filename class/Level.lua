@@ -59,14 +59,6 @@ function Level:loadLevel(data)
 				self.exitList[entity.exitId] = entity
 			end
         elseif actorTemplate and not VAR("debug").noEnemies then -- is entity
-            -- Extract custom properties
-            local customProperties = {}
-            for propertyKey, propertyValue in pairs(entity) do
-                if propertyKey == "components" then
-                    customProperties[propertyKey] = propertyValue
-                end
-            end
-            
 			local spawnOffsetX = actorTemplate.spawnOffsetX or 0
 			local spawnOffsetY = actorTemplate.spawnOffsetY or 0
 
@@ -77,14 +69,14 @@ function Level:loadLevel(data)
 				self.entitiesInBlocks[entity.x][entity.y] = self.entitiesInBlocks[entity.x][entity.y] or {}
 				table.insert(self.entitiesInBlocks[entity.x][entity.y], {
 					template = entity.type,
-					customProperties = customProperties,
+					customProperties = entity.components,
 				})
 			else
 				table.insert(self.spawnList, {
 					actorTemplate = actorTemplate,
 					x = entity.x + spawnOffsetX,
 					y = entity.y + spawnOffsetY,
-					customProperties = customProperties,
+					customProperties = entity.components,
 				})
 			end
         end
