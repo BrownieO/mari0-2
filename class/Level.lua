@@ -62,7 +62,7 @@ function Level:loadLevel(data)
             -- Extract custom properties
             local customProperties = {}
             for propertyKey, propertyValue in pairs(entity) do
-                if propertyKey ~= "type" and propertyKey ~= "x" and propertyKey ~= "y" then
+                if propertyKey == "components" then
                     customProperties[propertyKey] = propertyValue
                 end
             end
