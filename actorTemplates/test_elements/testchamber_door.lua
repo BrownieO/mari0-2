@@ -8,6 +8,10 @@ return {
     centerX = 4,
     centerY = 16,
 
+	static = true,
+    collisionGroup = 0,
+    collisionMask = 0,
+
     collisionGroup = VAR("collisionCategories").ALWAYS_COLLIDE,
     collisionMask = VAR("collisionMasks").ALWAYS_COLLIDE,
 

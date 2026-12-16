@@ -11,6 +11,10 @@ function trigger:initialize(actor, args)
     self.on = false
 end
 
+function trigger:addOutput(obj)
+	table.insert(self.outTable, obj)
+end
+
 function trigger:update()
 	local isOn = false
 	for _, obj2 in ipairs(self.actor.world.actors) do
