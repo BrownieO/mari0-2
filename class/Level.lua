@@ -34,6 +34,7 @@ function Level:loadLevel(data)
 	self.background = self.data.background or nil
 	self.wrapX = self.data.wrapX or false	
 	self.wrapY = self.data.wrapY or false	
+	self.hideUI = self.data.hideUI or false
 	self.music = self.data.music or nil
 	love.audio.stop()
 	playMusic(self.music)

@@ -35,7 +35,7 @@ function Game:load()
 		self.uiVisible = false -- should this be part of Game?
 	else
 		self.level = Level:new(self.levelPath, self.players)
-		self.uiVisible = true
+		self.uiVisible = not self.level.hideUI
 	end
 
     ui = Smb3Ui:new()
