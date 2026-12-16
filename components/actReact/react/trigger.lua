@@ -2,7 +2,7 @@ local Component = require "class.Component"
 local trigger = class("actReact.react.trigger", Component)
 
 trigger.argList = {
-    {"outTable", "table", {}},
+    {"outTable", "table", function() return {} end},
 }
 
 function trigger:initialize(actor, args)
