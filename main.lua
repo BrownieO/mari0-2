@@ -194,6 +194,10 @@ function love.draw()
 
         love.graphics.setColor(1, 1, 1)
     end
+	
+	if VAR("debug").showFPS then
+		love.graphics.print(love.timer.getFPS(), SCREENWIDTH-24, SCREENHEIGHT-9)
+	end
 
     love.graphics.pop()
 end

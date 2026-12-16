@@ -36,6 +36,7 @@ function Level:loadLevel(data)
 	self.wrapY = self.data.wrapY or false	
 	self.hideUI = self.data.hideUI or false
 	self.music = self.data.music or nil
+	self.links = self.data.links or {}
 	love.audio.stop()
 	playMusic(self.music)
 	love.mouse.setCursor(love.mouse.getSystemCursor("arrow"))
@@ -245,7 +246,7 @@ function Level:spawnActors(untilX)
 			self.linkList[toSpawn.name] = actor
 		end
 		
-		for _, link in ipairs(self.data.links) do
+		for _, link in ipairs(self.links) do
 			if not link[3] and self.linkList[link[1]] and self.linkList[link[2]] then
 				self.linkList[link[1]]:event("addOutput", dt, self.linkList[link[2]])
 				link[3] = true

@@ -19,7 +19,7 @@ return {
         canvas = false, -- shows the mouse regions for UI elements
         reRenders = false, -- prints to console when the UI is re-rendered
         reMouses = false, -- prints to console when the mouse regions are re-calculated
-        showFPSInTime = true, -- shows the FPS instead of the level time in the SMB 3 UI
+        showFPS = true,
 
         -- World stuff
 		mappack = "world-e",

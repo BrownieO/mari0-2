@@ -48,11 +48,7 @@ function Game:update(dt)
 
     prof.push("UI")
     if self.uiVisible and self.players[1].actor then
-        if VAR("debug").showFPSInTime then
-            ui.time = love.timer.getFPS()
-        else
-            ui.time = math.ceil(self.level.timeLeft)
-        end
+        ui.time = math.ceil(self.level.timeLeft)
 
         ui:setPMeter(1, self.players[1].actor.pMeter or 0)
         ui:setLives(1, self.players[1].lives)
