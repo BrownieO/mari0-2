@@ -12,8 +12,6 @@ function Level:initialize(path, players)
 	self.currentLevel = data
 
     self:loadLevel(data)
-
-    self.timeLeft = 400
 end
 
 function Level:loadLevel(data)
@@ -30,6 +28,7 @@ function Level:loadLevel(data)
     }
 
     love.graphics.setBackgroundColor(self.backgroundColor)
+	self.timeLeft = self.data.time or 0
 	self.levelCode = self.data.levelCode or ""
 	self.background = self.data.background or nil
 	self.wrapX = self.data.wrapX or false	
