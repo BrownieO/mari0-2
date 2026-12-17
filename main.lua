@@ -17,11 +17,11 @@ function love.load(arg)
         minheight = 165*VAR("scale"),
     })
 
+    love.graphics.setDefaultFilter("nearest", "nearest")
+
 	if lovetest.detect(arg) then
 		lovetest.run()
 	end
-
-    love.graphics.setDefaultFilter("nearest", "nearest")
 
     fontOutlined = love.graphics.newImageFont("img/font-outlined.png",
         [[ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~¡¢£€¥Šš§©ª«¬▯®¯°±²³Žµ¶·ž¹º»ŒœŸ¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ∩⇔→⇒◔★⛫𓉴🔫🌐🌱🍄🏜️🏰🔨🚢🛦]])
@@ -41,6 +41,9 @@ function love.load(arg)
     Easing = require "lib.Easing"
 	paletteShader = require "lib.paletteShader"
 	i18n = require "lib.i18n"
+    prof = require "lib.jprof.jprof"
+	shas = require "lib.shash"
+	
 	i18n.load()
 	i18n.configure({
 	  currentLocale = VAR("locale")
@@ -49,11 +52,7 @@ function love.load(arg)
     if VAR("debug").jprof then
         PROF_CAPTURE = true
     end
-    prof = require "lib.jprof.jprof"
     prof.enabled(false)
-    if VAR("debug").jprof then
-        PROF_CAPTURE = true
-    end	
 
     -- Self written libs
     Color3 = require "lib.Color3"
