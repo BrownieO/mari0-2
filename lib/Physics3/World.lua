@@ -73,11 +73,12 @@ function World:update(dt)
                 obj.speed[2] = obj.speed[2] + (obj.gravity or VAR("gravity")) * dt * 0.5
                 obj.speed[2] = math.min((obj.maxSpeedY or VAR("maxYSpeed")), obj.speed[2]) -- Cap speed[2]
 				
-				-- Update bounding box
-				if self.hash.entities[obj] then
-					self.hash:update(obj, obj.x, obj.y, obj.width, obj.height)
-				end
             end
+
+			-- Update bounding box
+			if self.hash.entities[obj] then
+				self.hash:update(obj, obj.x, obj.y)
+			end
 
             self:checkPortaling(obj, oldX, oldY)
 
@@ -791,25 +792,26 @@ function World:checkCollision(x, y, obj, vector, portalled)
     -- Actors
     -- todo: quad tree magic
 
-	-- local firstCol
-	-- self.hash:each(obj, function(obj2)
-		-- if obj2 and obj2:checkCollision(math.round(x), math.round(y)) then
-			-- firstCol = obj2 return
-		-- end
-	-- end)
-	-- return firstCol
+	local firstCol
+	self.hash:each(obj, function(obj2)
+		if obj2
+		and obj2:checkCollision(math.round(x), math.round(y))
+		and self:checkCollisionMask(obj, obj2) then
+			firstCol = obj2 return
+		end
+	end)
 	
-    for _, obj2 in ipairs(self.objects) do
-        if obj ~= obj2 then
-            if obj2:checkCollision(math.round(x), math.round(y)) then
-				if self:checkCollisionMask(obj, obj2) then
-					return obj2
-				end
-            end
-        end
-    end
+    -- for _, obj2 in ipairs(self.objects) do
+        -- if obj ~= obj2 then
+            -- if obj2:checkCollision(math.round(x), math.round(y)) then
+				-- if self:checkCollisionMask(obj, obj2) then
+					-- return obj2
+				-- end
+            -- end
+        -- end
+    -- end
 
-    return false
+    return firstCol or false
 end
 
 function World:checkCollisionMask(a, b)
