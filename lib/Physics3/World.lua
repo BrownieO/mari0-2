@@ -40,10 +40,6 @@ function World:update(dt)
     prof.push("Objects")
     for _, obj in ipairs(self.objects) do
 		if obj.doesUpdate ~= false then
-			-- Update bounding box
-			if self.hash.entities[obj] then
-				self.hash:update(obj, obj.x, obj.y)
-			end
 			obj:preMovement()
 		end
     end
@@ -78,6 +74,11 @@ function World:update(dt)
                 obj.speed[2] = math.min((obj.maxSpeedY or VAR("maxYSpeed")), obj.speed[2]) -- Cap speed[2]
 				
             end
+
+			-- Update bounding box
+			if self.hash.entities[obj] then
+				self.hash:update(obj, obj.x, obj.y)
+			end
 
             self:checkPortaling(obj, oldX, oldY)
 
