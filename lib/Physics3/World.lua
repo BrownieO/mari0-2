@@ -793,23 +793,26 @@ function World:checkCollision(x, y, obj, vector, portalled)
     -- todo: quad tree magic
 
 	local firstCol
-	self.hash:each(obj, function(obj2)
-		if obj2
-		and obj2:checkCollision(math.round(x), math.round(y))
-		and self:checkCollisionMask(obj, obj2) then
-			firstCol = obj2 return
-		end
-	end)
 	
-    -- for _, obj2 in ipairs(self.objects) do
-        -- if obj ~= obj2 then
-            -- if obj2:checkCollision(math.round(x), math.round(y)) then
-				-- if self:checkCollisionMask(obj, obj2) then
-					-- return obj2
-				-- end
-            -- end
-        -- end
-    -- end
+	if VAR("debug").experimentalCol then
+		self.hash:each(obj, function(obj2)
+			if obj2
+			and obj2:checkCollision(math.round(x), math.round(y))
+			and self:checkCollisionMask(obj, obj2) then
+				firstCol = obj2 return
+			end
+		end)
+	else
+		for _, obj2 in ipairs(self.objects) do
+			if obj ~= obj2 then
+				if obj2:checkCollision(math.round(x), math.round(y)) then
+					if self:checkCollisionMask(obj, obj2) then
+						return obj2
+					end
+				end
+			end
+		end
+	end
 
     return firstCol or false
 end
