@@ -74,7 +74,9 @@ function World:update(dt)
                 obj.speed[2] = math.min((obj.maxSpeedY or VAR("maxYSpeed")), obj.speed[2]) -- Cap speed[2]
 				
 				-- Update bounding box
-				self.hash:update(obj, obj.x, obj.y, obj.width, obj.height)
+				if self.hash.entities[obj] then
+					self.hash:update(obj, obj.x, obj.y, obj.width, obj.height)
+				end
             end
 
             self:checkPortaling(obj, oldX, oldY)
@@ -378,7 +380,9 @@ function World:removeObject(PhysObj)
         end
     end
 	
-	self.hash:remove(PhysObj)
+	if self.hash[PhysObj] then
+		self.hash:remove(PhysObj)
+	end
 
     -- Clear ground relationships
     if PhysObj.isGroundFor then
