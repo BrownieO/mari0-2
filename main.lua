@@ -42,7 +42,7 @@ function love.load(arg)
 	paletteShader = require "lib.paletteShader"
 	i18n = require "lib.i18n"
     prof = require "lib.jprof.jprof"
-	shas = require "lib.shash"
+	shash = require "lib.shash"
 	
 	i18n.load()
 	i18n.configure({

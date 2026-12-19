@@ -17,6 +17,7 @@ function World:initialize()
     self.portals = {}
     self.portalVectorDebugs = {}
 	self.wrapX = false
+	self.hash = shash.new(16)
 end
 
 function World:update(dt)
@@ -71,6 +72,9 @@ function World:update(dt)
                 -- Add other half of gravity
                 obj.speed[2] = obj.speed[2] + (obj.gravity or VAR("gravity")) * dt * 0.5
                 obj.speed[2] = math.min((obj.maxSpeedY or VAR("maxYSpeed")), obj.speed[2]) -- Cap speed[2]
+				
+				-- Update bounding box
+				self.hash:update(obj, obj.x, obj.y, obj.width, obj.height)
             end
 
             self:checkPortaling(obj, oldX, oldY)
@@ -362,6 +366,7 @@ end
 
 function World:addObject(PhysObj)
 	table.insert(self.objects, PhysObj)
+	self.hash:add(PhysObj, PhysObj.x, PhysObj.y, PhysObj.width, PhysObj.height)
 	PhysObj.World = self
 end
 
@@ -372,6 +377,8 @@ function World:removeObject(PhysObj)
             break
         end
     end
+	
+	self.hash:remove(PhysObj)
 
     -- Clear ground relationships
     if PhysObj.isGroundFor then
@@ -780,6 +787,14 @@ function World:checkCollision(x, y, obj, vector, portalled)
     -- Actors
     -- todo: quad tree magic
 
+	-- local firstCol
+	-- self.hash:each(obj, function(obj2)
+		-- if obj2 and obj2:checkCollision(math.round(x), math.round(y)) then
+			-- firstCol = obj2 return
+		-- end
+	-- end)
+	-- return firstCol
+	
     for _, obj2 in ipairs(self.objects) do
         if obj ~= obj2 then
             if obj2:checkCollision(math.round(x), math.round(y)) then
