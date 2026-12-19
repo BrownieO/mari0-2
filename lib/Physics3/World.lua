@@ -732,6 +732,13 @@ function World:checkContact(obj)
 	return contacts
 end
 
+local function collisionFilter(obj2, x, y, obj, world)
+	if obj2:checkCollision(math.round(x), math.round(y))
+	and world:checkCollisionMask(obj, obj2) then
+		return obj2
+	end
+end
+
 function World:checkCollision(x, y, obj, vector, portalled)
 	if obj and not portalled then -- don't re-portal points because that's still
 		-- Portal hijacking
@@ -796,8 +803,7 @@ function World:checkCollision(x, y, obj, vector, portalled)
 	if VAR("debug").experimentalCol then
 		if not self.hash.entities[obj] then return end
 		self.hash:each(obj, function(obj2)
-			if obj2
-			and obj2:checkCollision(math.round(x), math.round(y))
+			if obj2:checkCollision(math.round(x), math.round(y))
 			and self:checkCollisionMask(obj, obj2) then
 				firstCol = obj2 return
 			end
@@ -805,10 +811,8 @@ function World:checkCollision(x, y, obj, vector, portalled)
 	else
 		for _, obj2 in ipairs(self.objects) do
 			if obj ~= obj2 then
-				if obj2:checkCollision(math.round(x), math.round(y))
-				and self:checkCollisionMask(obj, obj2) then
-					return obj2
-				end
+				local filtered = collisionFilter(obj2, x, y, obj, self)
+				if filtered then return filtered end
 			end
 		end
 	end
