@@ -75,16 +75,15 @@ function World:update(dt)
 				
             end
 
-			-- Update bounding box
-			if self.hash.entities[obj] then
-				self.hash:update(obj, obj.x, obj.y)
-			end
-
             self:checkPortaling(obj, oldX, oldY)
 
             local oldX, oldY = obj.x, obj.y
 
             prof.push("Collisions")
+			-- Update bounding box
+			if self.hash.entities[obj] then
+				self.hash:update(obj, obj.x, obj.y)
+			end
 			for _, contact in ipairs(self:checkContact(obj)) do
 				obj:fireContactEvents(contact)
 			end
@@ -381,7 +380,7 @@ function World:removeObject(PhysObj)
         end
     end
 	
-	if self.hash[PhysObj] then
+	if self.hash.entities[PhysObj] then
 		self.hash:remove(PhysObj)
 	end
 
@@ -795,6 +794,7 @@ function World:checkCollision(x, y, obj, vector, portalled)
 	local firstCol
 	
 	if VAR("debug").experimentalCol then
+		if not self.hash.entities[obj] then return end
 		self.hash:each(obj, function(obj2)
 			if obj2
 			and obj2:checkCollision(math.round(x), math.round(y))
@@ -805,10 +805,9 @@ function World:checkCollision(x, y, obj, vector, portalled)
 	else
 		for _, obj2 in ipairs(self.objects) do
 			if obj ~= obj2 then
-				if obj2:checkCollision(math.round(x), math.round(y)) then
-					if self:checkCollisionMask(obj, obj2) then
-						return obj2
-					end
+				if obj2:checkCollision(math.round(x), math.round(y))
+				and self:checkCollisionMask(obj, obj2) then
+					return obj2
 				end
 			end
 		end
