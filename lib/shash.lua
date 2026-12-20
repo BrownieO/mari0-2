@@ -39,7 +39,9 @@ local function each_overlapping_cell(self, e, fn, ...)
   for y = sy, ey do
     for x = sx, ex do
       local idx = coord_to_key(x, y)
-      fn(self, idx, ...)
+      if fn(self, idx, ...) then
+        return true
+      end
     end
   end
 end
@@ -145,8 +147,10 @@ local function each_overlapping_in_cell(self, idx, e, set, fn, ...)
   end
   for i, v in ipairs(t) do
     if e ~= v and overlaps(e, v) and not set[v] then
-      fn(v[5], ...)
       set[v] = true
+      if fn(v[5], ...) then
+        return true
+      end
     end
   end
 end
@@ -156,12 +160,13 @@ local function each_overlapping_entity(self, e, fn, ...)
   -- Init set for keeping track of which entities have already been handled
   local set = table.remove(self.tablepool) or {}
   -- Do overlap checks
-  each_overlapping_cell(self, e, each_overlapping_in_cell, e, set, fn, ...)
+  local found = each_overlapping_cell(self, e, each_overlapping_in_cell, e, set, fn, ...)
   -- Clear set and return to pool
   for v in pairs(set) do
     set[v] = nil
   end
   table.insert(self.tablepool, set)
+  return found
 end
 
 

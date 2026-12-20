@@ -726,13 +726,17 @@ end
 
 function World:checkContact(obj)
 	local contacts = {}
-
-	self.hash:each_at(obj.x, obj.y, obj, contactFilter, obj, contacts)
-	-- for _, obj2 in ipairs(self.objects) do
-		-- if obj ~= obj2 then
-			-- contactFilter(obj2, obj, contacts)
-		-- end
-	-- end
+	
+	if VAR("debug").experimentalCol then
+		if not self.hash.entities[obj] then return {} end
+		self.hash:each(obj, contactFilter, obj, contacts)
+	else
+		for _, obj2 in ipairs(self.objects) do
+			if obj ~= obj2 then
+				contactFilter(obj2, obj, contacts)
+			end
+		end
+	end
 
 	return contacts
 end
@@ -801,7 +805,7 @@ function World:checkCollision(x, y, obj, vector, portalled)
 		end
 	end
     -- Actors
-    -- todo: quad tree magic
+    -- quad tree magic
 	
 	if VAR("debug").experimentalCol then
 		return self.hash:each_at(x, y, obj, collisionFilter, x, y, obj, self)
