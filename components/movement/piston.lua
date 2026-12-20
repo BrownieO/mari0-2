@@ -36,6 +36,7 @@ function piston:inrange(i, a, b, include)
 end
 
 function piston:update(dt)
+	if not self.hurtComponent then self.hurtComponent = self.actor:hasComponent("actReact.act.hurtsByContact") end
 	self.pistontimer = self.pistontimer + dt
 
 	if self.pistonstate == "extending" then
