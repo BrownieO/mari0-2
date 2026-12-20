@@ -41,7 +41,6 @@ function love.load(arg)
     Easing = require "lib.Easing"
 	paletteShader = require "lib.paletteShader"
 	i18n = require "lib.i18n"
-    prof = require "lib.jprof.jprof"
 	shash = require "lib.shash"
 	
 	i18n.load()
@@ -52,6 +51,7 @@ function love.load(arg)
     if VAR("debug").jprof then
         PROF_CAPTURE = true
     end
+    prof = require "lib.jprof.jprof"
     prof.enabled(false)
 
     -- Self written libs

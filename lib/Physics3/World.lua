@@ -733,8 +733,10 @@ function World:checkContact(obj)
 end
 
 local function collisionFilter(obj2, x, y, obj, world)
+	if world.lastCol then return end
 	if obj2:checkCollision(math.round(x), math.round(y))
 	and world:checkCollisionMask(obj, obj2) then
+		world.lastCol = obj2
 		return obj2
 	end
 end
@@ -797,12 +799,12 @@ function World:checkCollision(x, y, obj, vector, portalled)
 	end
     -- Actors
     -- todo: quad tree magic
-
-	local firstCol
 	
 	if VAR("debug").experimentalCol then
 		if not self.hash.entities[obj] then return end
+		self.lastCol = false
 		self.hash:each(obj, collisionFilter, x, y, obj, self)
+		if self.lastCol then return self.lastCol end
 	else
 		for _, obj2 in ipairs(self.objects) do
 			if obj ~= obj2 then
@@ -812,7 +814,7 @@ function World:checkCollision(x, y, obj, vector, portalled)
 		end
 	end
 
-    return firstCol or false
+    return false
 end
 
 function World:checkCollisionMask(a, b)
