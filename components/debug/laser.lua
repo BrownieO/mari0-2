@@ -38,7 +38,6 @@ function laser:update(dt)
 		)
 		prof.pop()
 		
-		if not worldX then return end
 		worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
 		for _, p in ipairs(self.actor.world.portals) do
 			if p.open then
@@ -48,7 +47,10 @@ function laser:update(dt)
 					table.insert(self.points, originY)
 					table.insert(self.points, worldX)
 					table.insert(self.points, worldY)
-					originX, originY, angle = self.actor.world:doPortal(p, worldX, worldY, angle)
+					local newX, newY, newAngle = self.actor.world:doPortal(p, worldX, worldY, angle)
+					angle = newAngle
+					originX = newX
+					originY = newY
 					goto recurse
 				end
 			end
