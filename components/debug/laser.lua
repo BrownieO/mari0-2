@@ -25,7 +25,7 @@ function laser:update(dt)
 	local originY = self.actor.y + self.actor.height/2
 	local angle = self.actor.angle
 	
-	self.points = {}
+	self.points = {{}}
 	
 	::recurse::
     iterations = iterations + 1
@@ -44,23 +44,26 @@ function laser:update(dt)
 			if p.open then
 				local iX, iY = linesIntersect(originX, originY, worldX+cos(angle)*16, worldY+sin(angle)*16, p.x1, p.y1, p.x2, p.y2)
 				if iX or iY and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
-					table.insert(self.points, originX)
-					table.insert(self.points, originY)
-					table.insert(self.points, worldX)
-					table.insert(self.points, worldY)
+					local points = self.points[#self.points]
+					table.insert(points, originX)
+					table.insert(points, originY)
+					table.insert(points, worldX)
+					table.insert(points, worldY)
 					local newX, newY, newAngle = self.actor.world:doPortal(p, worldX, worldY, angle)
 					angle = newAngle
 					originX = newX+cos(angle)*2
 					originY = newY+sin(angle)*2
+					table.insert(self.points, {})
 					goto recurse
 				end
 			end
 		end
 		if layer then
-			table.insert(self.points, originX)
-			table.insert(self.points, originY)
-			table.insert(self.points, worldX)
-			table.insert(self.points, worldY)
+			local points = self.points[#self.points]
+			table.insert(points, originX)
+			table.insert(points, originY)
+			table.insert(points, worldX)
+			table.insert(points, worldY)
 			local tile = layer:getTile(tileX, tileY)
 			if tile and tile.props and tile.props.reflective then
 				local ix = cos(angle)
@@ -80,12 +83,14 @@ function laser:update(dt)
 end
 
 function laser:draw()
-	if #self.points >= 4 then
-	    love.graphics.push()
-		love.graphics.setColor(1, 0, 0)
-		love.graphics.line(self.points)
-		love.graphics.pop()
+	love.graphics.push()
+	love.graphics.setColor(1, 0, 0)
+	for _, points in ipairs(self.points) do
+		if #points >= 4 then
+			love.graphics.line(points)
+		end
 	end
+	love.graphics.pop()
 end
 
 return laser
