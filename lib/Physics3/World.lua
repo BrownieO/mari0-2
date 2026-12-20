@@ -802,12 +802,7 @@ function World:checkCollision(x, y, obj, vector, portalled)
 	
 	if VAR("debug").experimentalCol then
 		if not self.hash.entities[obj] then return end
-		self.hash:each(obj, function(obj2)
-			if obj2:checkCollision(math.round(x), math.round(y))
-			and self:checkCollisionMask(obj, obj2) then
-				firstCol = obj2 return
-			end
-		end)
+		self.hash:each(obj, collisionFilter, x, y, obj, self)
 	else
 		for _, obj2 in ipairs(self.objects) do
 			if obj ~= obj2 then
