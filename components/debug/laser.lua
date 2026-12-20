@@ -29,37 +29,37 @@ function laser:update(dt)
 	
 	::recurse::
     iterations = iterations + 1
-    prof.push("Raycast")
-    local layer, tileX, tileY, worldX, worldY, blockSide = self.actor.world:rayCast(
-        originX/self.actor.world.tileSize,
-        originY/self.actor.world.tileSize,
-        angle
-    )
-    prof.pop()
-	
-	if not worldX then return end
-	worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
-	for _, p in ipairs(self.actor.world.portals) do
-		if p.open then
-			local iX, iY = linesIntersect(originX, originY, worldX+cos(angle), worldY+sin(angle), p.x1, p.y1, p.x2, p.y2)
-			if iX and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
-				table.insert(self.points, originX)
-				table.insert(self.points, originY)
-				table.insert(self.points, worldX)
-				table.insert(self.points, worldY)
-				originX, originY, angle = self.actor.world:doPortal(p, worldX, worldY, angle)
-				goto recurse
+	if iterations < maxIterations then
+		prof.push("Raycast")
+		local layer, tileX, tileY, worldX, worldY, blockSide = self.actor.world:rayCast(
+			originX/self.actor.world.tileSize,
+			originY/self.actor.world.tileSize,
+			angle
+		)
+		prof.pop()
+		
+		if not worldX then return end
+		worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
+		for _, p in ipairs(self.actor.world.portals) do
+			if p.open then
+				local iX, iY = linesIntersect(originX, originY, worldX+cos(angle), worldY+sin(angle), p.x1, p.y1, p.x2, p.y2)
+				if iX and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
+					table.insert(self.points, originX)
+					table.insert(self.points, originY)
+					table.insert(self.points, worldX)
+					table.insert(self.points, worldY)
+					originX, originY, angle = self.actor.world:doPortal(p, worldX, worldY, angle)
+					goto recurse
+				end
 			end
 		end
-	end
-	if layer then
-		table.insert(self.points, originX)
-		table.insert(self.points, originY)
-		table.insert(self.points, worldX)
-		table.insert(self.points, worldY)
-		local tile = layer:getTile(tileX, tileY)
-		if tile and tile.props and tile.props.reflective then
-			if iterations < maxIterations then
+		if layer then
+			table.insert(self.points, originX)
+			table.insert(self.points, originY)
+			table.insert(self.points, worldX)
+			table.insert(self.points, worldY)
+			local tile = layer:getTile(tileX, tileY)
+			if tile and tile.props and tile.props.reflective then
 				local ix = cos(angle)
 				local iy = sin(angle)
 				local tangent = tile:getSideAngle(blockSide)
