@@ -37,20 +37,21 @@ function laser:update(dt)
 			angle
 		)
 		prof.pop()
+		if not worldX then return end
 		
 		worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
 		for _, p in ipairs(self.actor.world.portals) do
 			if p.open then
-				local iX, iY = linesIntersect(originX, originY, worldX+cos(angle), worldY+sin(angle), p.x1, p.y1, p.x2, p.y2)
-				if iX and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
+				local iX, iY = linesIntersect(originX, originY, worldX+cos(angle)*16, worldY+sin(angle)*16, p.x1, p.y1, p.x2, p.y2)
+				if iX or iY and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
 					table.insert(self.points, originX)
 					table.insert(self.points, originY)
 					table.insert(self.points, worldX)
 					table.insert(self.points, worldY)
 					local newX, newY, newAngle = self.actor.world:doPortal(p, worldX, worldY, angle)
 					angle = newAngle
-					originX = newX
-					originY = newY
+					originX = newX+cos(angle)*2
+					originY = newY+sin(angle)*2
 					goto recurse
 				end
 			end
