@@ -80,15 +80,15 @@ function World:update(dt)
             local oldX, oldY = obj.x, obj.y
 
             prof.push("Collisions")
-			-- Update bounding box
-			if self.hash.entities[obj] then
-				self.hash:update(obj, obj.x, obj.y)
-			end
 			for _, contact in ipairs(self:checkContact(obj)) do
 				obj:fireContactEvents(contact)
 			end
 			if obj.collisionMask ~= 0 and obj.static ~= true then
 				obj:resolveCollisions()
+			end
+			-- Update bounding box
+			if self.hash.entities[obj] then
+				self.hash:update(obj, obj.x, obj.y)
 			end
             prof.pop()
 
