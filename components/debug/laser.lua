@@ -37,8 +37,22 @@ function laser:update(dt)
     )
     prof.pop()
 	
+	if not worldX then return end
+	worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
+	for _, p in ipairs(self.actor.world.portals) do
+		if p.open then
+			local iX, iY = linesIntersect(originX, originY, worldX+cos(angle), worldY+sin(angle), p.x1, p.y1, p.x2, p.y2)
+			if iX and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) then
+				table.insert(self.points, originX)
+				table.insert(self.points, originY)
+				table.insert(self.points, worldX)
+				table.insert(self.points, worldY)
+				originX, originY, angle = self.actor.world:doPortal(p, worldX, worldY, angle)
+				goto recurse
+			end
+		end
+	end
 	if layer then
-	    worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
 		table.insert(self.points, originX)
 		table.insert(self.points, originY)
 		table.insert(self.points, worldX)
