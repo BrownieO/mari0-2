@@ -88,7 +88,7 @@ function World:update(dt)
 			end
 			-- Update bounding box
 			if self.hash.entities[obj] then
-				self.hash:update(obj, obj.x, obj.y)
+				self.hash:update(obj, obj.x, obj.y, obj.width, obj.height)
 			end
             prof.pop()
 
@@ -718,25 +718,28 @@ local function portalVector(vector, inPortal)
     }
 end
 
+local function contactFilter(obj2, obj, contacts)
+	if intersectRectangles(obj.x, obj.y, obj.width, obj.height, obj2.x, obj2.y, obj2.width, obj2.height) then
+		table.insert(contacts, obj2)
+	end	
+end
+
 function World:checkContact(obj)
 	local contacts = {}
 
-	for _, obj2 in ipairs(self.objects) do
-		if obj ~= obj2 then
-			if intersectRectangles(obj.x, obj.y, obj.width, obj.height, obj2.x, obj2.y, obj2.width, obj2.height) then
-				table.insert(contacts, obj2)
-			end
-		end
-	end
+	self.hash:each_at(obj.x, obj.y, obj, contactFilter, obj, contacts)
+	-- for _, obj2 in ipairs(self.objects) do
+		-- if obj ~= obj2 then
+			-- contactFilter(obj2, obj, contacts)
+		-- end
+	-- end
 
 	return contacts
 end
 
 local function collisionFilter(obj2, x, y, obj, world)
-	if world.lastCol then return end
 	if obj2:checkCollision(math.round(x), math.round(y))
 	and world:checkCollisionMask(obj, obj2) then
-		world.lastCol = obj2
 		return obj2
 	end
 end
@@ -801,10 +804,7 @@ function World:checkCollision(x, y, obj, vector, portalled)
     -- todo: quad tree magic
 	
 	if VAR("debug").experimentalCol then
-		if not self.hash.entities[obj] then return end
-		self.lastCol = false
-		self.hash:each(obj, collisionFilter, x, y, obj, self)
-		if self.lastCol then return self.lastCol end
+		return self.hash:each_at(x, y, obj, collisionFilter, x, y, obj, self)
 	else
 		for _, obj2 in ipairs(self.objects) do
 			if obj ~= obj2 then

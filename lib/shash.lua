@@ -192,5 +192,22 @@ function shash:info(opt, ...)
   error( string.format("invalid opt '%s'", opt) )
 end
 
+function shash:each_at(x, y, obj, fn, ...)
+    local cell_x, cell_y = cell_position(self.cellsize, x, y)
+    local cell = self.cells[coord_to_key(cell_x, cell_y)]
+    if not cell then
+		return
+	end
+
+	for _, v in ipairs(cell) do
+		local obj2 = v[5]
+		if obj2 ~= obj then
+			local result = fn(obj2, ...)
+			if result then
+				return result
+			end
+		end
+	end
+end
 
 return shash
