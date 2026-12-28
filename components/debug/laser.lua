@@ -4,6 +4,8 @@ local pi = math.pi
 local cos = math.cos
 local sin = math.sin
 local atan2 = math.atan2
+local sqrt = math.sqrt
+local maxIterations = 16
 
 function laser:initialize(actor, args)
     Component.initialize(self, actor, args)
@@ -17,10 +19,10 @@ local function reflection(ix, iy, nx, ny)
 end
 
 function laser:update(dt)
-	self.actor.angle = self.actor.angle + pi/(360*2)
+	--self.actor.angle = self.actor.angle + pi/(360*2)
 
     local iterations = 0
-	local maxIterations = 16
+	local exitCube = false
 	local originX = self.actor.x + self.actor.width/2
 	local originY = self.actor.y + self.actor.height/2
 	local angle = self.actor.angle
@@ -43,6 +45,32 @@ function laser:update(dt)
 			local points = self.points[#self.points]
 			table.insert(points, originX)
 			table.insert(points, originY)
+			
+			for _, obj2 in ipairs(self.actor.world.actors) do
+				if self.actor ~= obj2 then
+					if obj2 ~= exitCube
+					and obj2.collisionGroup ~= 0
+					and obj2.collisionMask ~= 0
+					and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, worldX, worldY) then
+						local hitX, hitY = rectangleOnLineWhere(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, angle)
+						table.insert(points, hitX)
+						table.insert(points, hitY)
+						if obj2:hasComponent("actReact.react.redirect") then
+							table.insert(points, obj2.x+obj2.width/2)
+							table.insert(points, obj2.y+obj2.height/2)
+							
+							angle = obj2.anglePrism
+							originX = obj2.x+obj2.width/2
+							originY = obj2.y+obj2.height/2
+							exitCube = obj2
+							goto recurse
+						else
+							return
+						end
+					end
+				end
+			end
+			
 			table.insert(points, worldX)
 			table.insert(points, worldY)
 

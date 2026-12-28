@@ -529,3 +529,47 @@ function identify_caller(n)
         print("No caller found (top level).")
     end
 end
+
+function rectangleOnLineWhere(x, y, w, h, px, py, a)
+    local dx = math.cos(a)
+    local dy = math.sin(a)
+
+    local tMin = -math.huge
+    local tMax = math.huge
+
+    -- X axis
+    if dx == 0 then
+        if px < x or px > x + w then
+            return nil
+        end
+    else
+        local t1 = (x - px) / dx
+        local t2 = (x + w - px) / dx
+
+        tMin = math.max(tMin, math.min(t1, t2))
+        tMax = math.min(tMax, math.max(t1, t2))
+    end
+
+    -- Y axis
+    if dy == 0 then
+        if py < y or py > y + h then
+            return nil
+        end
+    else
+        local t1 = (y - py) / dy
+        local t2 = (y + h - py) / dy
+
+        tMin = math.max(tMin, math.min(t1, t2))
+        tMax = math.min(tMax, math.max(t1, t2))
+    end
+
+    if tMax < math.max(tMin, 0) then
+        return nil
+    end
+
+    local distance = math.max(tMin, 0)
+
+    return px + dx * distance,
+           py + dy * distance,
+           distance
+end

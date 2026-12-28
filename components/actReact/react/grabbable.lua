@@ -5,7 +5,6 @@ function grabbable:initialize(actor, args)
 	Component.initialize(self, actor, args)
 	self.originalGroup = self.actor.collisionGroup
 	self.originalMask = self.actor.collisionMask
-	
 end
 
 return grabbable
