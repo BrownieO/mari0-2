@@ -24,9 +24,9 @@ function laser:update(dt)
 	local originX = self.actor.x + self.actor.width/2
 	local originY = self.actor.y + self.actor.height/2
 	local angle = self.actor.angle
-	
+
 	self.points = {{}}
-	
+
 	::recurse::
     iterations = iterations + 1
 	if iterations < maxIterations then
@@ -37,33 +37,29 @@ function laser:update(dt)
 			angle
 		)
 		prof.pop()
-		if not worldX then return end
-		
-		worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
-		for _, p in ipairs(self.actor.world.portals) do
-			if p.open then
-				local iX, iY = linesIntersect(originX, originY, worldX+cos(angle)*16, worldY+sin(angle)*16, p.x1, p.y1, p.x2, p.y2)
-				if iX or iY and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
-					local points = self.points[#self.points]
-					table.insert(points, originX)
-					table.insert(points, originY)
-					table.insert(points, worldX)
-					table.insert(points, worldY)
-					local newX, newY, newAngle = self.actor.world:doPortal(p, worldX, worldY, angle)
-					angle = newAngle
-					originX = newX+cos(angle)*2
-					originY = newY+sin(angle)*2
-					table.insert(self.points, {})
-					goto recurse
-				end
-			end
-		end
+
 		if layer then
+			worldX, worldY = self.actor.world:coordinateToWorld(worldX, worldY)
 			local points = self.points[#self.points]
 			table.insert(points, originX)
 			table.insert(points, originY)
 			table.insert(points, worldX)
 			table.insert(points, worldY)
+
+			for _, p in ipairs(self.actor.world.portals) do
+				if p.open then
+					local iX, iY = linesIntersect(originX, originY, worldX+cos(angle)*16, worldY+sin(angle)*16, p.x1, p.y1, p.x2, p.y2)
+					if iX or iY and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
+						local newX, newY, newAngle = self.actor.world:doPortal(p, worldX, worldY, angle)
+						angle = newAngle
+						originX = newX+cos(angle)*2
+						originY = newY+sin(angle)*2
+						table.insert(self.points, {})
+						goto recurse
+					end
+				end
+			end
+
 			local tile = layer:getTile(tileX, tileY)
 			if tile and tile.props and tile.props.reflective then
 				local ix = cos(angle)
