@@ -573,3 +573,24 @@ function rectangleOnLineWhere(x, y, w, h, px, py, a)
            py + dy * distance,
            distance
 end
+
+local function squaredEuclidean(a, b)
+    local sum = 0
+    for i = 1, #a do
+        local d = a[i] - b[i]
+        sum = sum + d * d
+    end
+    return sum
+end
+
+local function nearestNeighbor(points, target)
+    local best_idx, best_dist = nil, math.huge
+    for i, pt in ipairs(points) do
+        local d = squaredEuclidean(pt, target)
+        if d < best_dist then
+            best_dist = d
+            best_idx = i
+        end
+    end
+    return best_idx, points[best_idx], math.sqrt(best_dist)
+end
