@@ -46,28 +46,38 @@ function laser:update(dt)
 			table.insert(points, originX)
 			table.insert(points, originY)
 			
+			local intersects = {}
+			local intersectCoords = {}
+			
 			for _, obj2 in ipairs(self.actor.world.actors) do
 				if self.actor ~= obj2 then
 					if obj2 ~= exitCube
 					and obj2.collisionGroup ~= 0
 					and obj2.collisionMask ~= 0
 					and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, worldX, worldY) then
-						local hitX, hitY = rectangleOnLineWhere(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, angle)
-						table.insert(points, hitX)
-						table.insert(points, hitY)
-						if obj2:hasComponent("actReact.react.redirect") then
-							table.insert(points, obj2.x+obj2.width/2)
-							table.insert(points, obj2.y+obj2.height/2)
-							
-							angle = obj2.anglePrism
-							originX = obj2.x+obj2.width/2
-							originY = obj2.y+obj2.height/2
-							exitCube = obj2
-							goto recurse
-						else
-							return
-						end
+						table.insert(intersects, obj2)
+						table.insert(intersectCoords, {obj2.x+obj2.width/2, obj2.y+obj2.height/2})
 					end
+				end
+			end
+			
+			local obj2 = intersects[(nearestNeighbor(intersectCoords, {originX, originY}))]
+
+			if obj2 then		
+				local hitX, hitY = rectangleOnLineWhere(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, angle)
+				table.insert(points, hitX)
+				table.insert(points, hitY)
+				if obj2:hasComponent("actReact.react.redirect") then
+					table.insert(points, obj2.x+obj2.width/2)
+					table.insert(points, obj2.y+obj2.height/2)
+					
+					angle = obj2.anglePrism
+					originX = obj2.x+obj2.width/2
+					originY = obj2.y+obj2.height/2
+					exitCube = obj2
+					goto recurse
+				else
+					return
 				end
 			end
 			

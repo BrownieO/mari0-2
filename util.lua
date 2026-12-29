@@ -574,7 +574,7 @@ function rectangleOnLineWhere(x, y, w, h, px, py, a)
            distance
 end
 
-local function squaredEuclidean(a, b)
+function squaredEuclidean(a, b)
     local sum = 0
     for i = 1, #a do
         local d = a[i] - b[i]
@@ -583,7 +583,7 @@ local function squaredEuclidean(a, b)
     return sum
 end
 
-local function nearestNeighbor(points, target)
+function nearestNeighbor(points, target)
     local best_idx, best_dist = nil, math.huge
     for i, pt in ipairs(points) do
         local d = squaredEuclidean(pt, target)
