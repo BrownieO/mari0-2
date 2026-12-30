@@ -42,6 +42,7 @@ function laser:update(dt)
             table.insert(points, originX)
             table.insert(points, originY)
 
+            --Objects
             local intersects = {}
             local intersectCoords = {}
 
@@ -49,9 +50,8 @@ function laser:update(dt)
                 if self.actor ~= obj2 then
                     if
                         obj2 ~= exitCube
-                        and obj2.collisionGroup ~= 0
-                        and obj2.collisionMask ~= 0
                         and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, worldX, worldY)
+                        and (obj2.heldBy or obj2.collisionGroup ~= 0 and obj2.collisionMask ~= 0)
                     then
                         table.insert(intersects, obj2)
                         table.insert(intersectCoords, {obj2.x + obj2.width / 2, obj2.y + obj2.height / 2})
@@ -83,6 +83,7 @@ function laser:update(dt)
             table.insert(points, worldX)
             table.insert(points, worldY)
 
+            --Portals
             for _, p in ipairs(self.actor.world.portals) do
                 if p.open then
                     local iX, iY = linesIntersect(
@@ -106,6 +107,7 @@ function laser:update(dt)
                 end
             end
 
+            --Reflective tiles
             local tile = layer:getTile(tileX, tileY)
             if tile and tile.props and tile.props.reflective then
                 local ix = cos(angle)

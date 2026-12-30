@@ -19,6 +19,7 @@ function using:throw(actorEvent, xvec, yvec, power)
 		actorEvent:bind("after", function(actor)
 			pickup.doesUpdate = true
 			pickup.collisionMask = pickup:hasComponent("actReact.react.grabbable").originalMask
+			pickup.heldBy = false
 			self.actor.pickup = nil
 		end)
 		self.actor:event("grabEnd")
@@ -53,6 +54,7 @@ function using:use(dt, actorEvent)
 					if obj2:hasComponent("actReact.react.grabbable") and not obj2.launched then
 						obj2.collisionMask = 0
 						obj2.doesUpdate = false
+						obj2.heldBy = self.actor
 						self.actor.pickup = obj2
 						self.actor:event("grabSuccess")
 						return
@@ -66,8 +68,15 @@ end
 
 function using:update()
 	if self.actor.pickup then
-		self.actor.pickup.x = self.actor.x
-		self.actor.pickup.y = self.actor.y
+		local pickup = self.actor.pickup
+		local releaseDistance = math.max(pickup.width, pickup.height) * twoRoot
+		local xvec = math.cos(self.actor.aimingAngle)
+		local yvec = math.sin(self.actor.aimingAngle)
+		local xcenter = self.actor.x + self.actor.width/2 + xvec * releaseDistance
+		local ycenter = self.actor.y + self.actor.height/2 + yvec * releaseDistance
+		pickup.x = xcenter - pickup.width/2
+		pickup.y = ycenter - pickup.height/2
+		pickup.anglePrism = self.actor.aimingAngle
 	end
 end
 
