@@ -35,7 +35,7 @@ return {
         musicDisabled = false,
 		musicInEditor = false,
         skipTitle = false,
-		experimentalCol = false,
+		experimentalCol = true,
     },
 
     volume = 1,
