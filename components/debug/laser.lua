@@ -150,6 +150,7 @@ end
 
 function laser:draw()
     love.graphics.push()
+	love.graphics.setLineJoin("none")
     love.graphics.setColor(1, 0, 0)
     for _, points in ipairs(self.points) do
         if #points >= 4 then
