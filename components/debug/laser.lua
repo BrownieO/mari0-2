@@ -151,7 +151,16 @@ end
 function laser:draw()
     love.graphics.push()
 	love.graphics.setLineJoin("none")
-    love.graphics.setColor(1, 0, 0)
+	love.graphics.setLineStyle("rough")
+	love.graphics.setLineWidth(4)
+    love.graphics.setColor(181/255, 49/255, 32/255)
+    for _, points in ipairs(self.points) do
+        if #points >= 4 then
+            love.graphics.line(points)
+        end
+    end
+	love.graphics.setLineWidth(2)
+	love.graphics.setColor(1, 204/255, 197/255)
     for _, points in ipairs(self.points) do
         if #points >= 4 then
             love.graphics.line(points)
