@@ -116,7 +116,7 @@ function laser:update(dt)
                         p.x2,
                         p.y2
                     )
-                    if (iX or iY) and sideOfLine(originX, originY, p.x1, p.y1, p.x2, p.y2) < 0 then
+                    if (iX or iY) and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
                         local newX, newY, newAngle = self.actor.world:doPortal(p, worldX, worldY, angle)
                         angle = newAngle
                         originX = newX + cos(angle) * 2
