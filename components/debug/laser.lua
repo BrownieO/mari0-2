@@ -77,12 +77,14 @@ function laser:update(dt)
                 end
 
                 if obj2:hasComponent("actReact.react.redirect") then
-                    table.insert(points, obj2.x + obj2.width / 2)
-                    table.insert(points, obj2.y + obj2.height / 2)
+                    local centerX = obj2.x + obj2.width / 2
+                    local centerY = obj2.y + obj2.height / 2
+                    table.insert(points, centerX)
+                    table.insert(points, centerY)
 
                     angle = obj2.anglePrism
-                    originX = obj2.x + obj2.width / 2
-                    originY = obj2.y + obj2.height / 2
+                    originX = centerX
+                    originY = centerY
                     exitCube = obj2
                     goto recurse
                 else
@@ -100,9 +102,6 @@ function laser:update(dt)
                 end
             end
 
-            table.insert(points, worldX)
-            table.insert(points, worldY)
-
             --Portals
             for _, p in ipairs(self.actor.world.portals) do
                 if p.open then
@@ -117,7 +116,10 @@ function laser:update(dt)
                         p.y2
                     )
                     if (iX or iY) and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
-                        local newX, newY, newAngle = self.actor.world:doPortal(p, worldX, worldY, angle)
+                        table.insert(points, iX)
+                        table.insert(points, iY)
+
+                        local newX, newY, newAngle = self.actor.world:doPortal(p, iX, iY, angle)
                         angle = newAngle
                         originX = newX + cos(angle) * 2
                         originY = newY + sin(angle) * 2
@@ -126,6 +128,9 @@ function laser:update(dt)
                     end
                 end
             end
+
+            table.insert(points, worldX)
+            table.insert(points, worldY)
 
             --Reflective tiles
             local tile = layer:getTile(tileX, tileY)
