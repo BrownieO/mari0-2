@@ -8,8 +8,10 @@ laserNode.argList = {
 function laserNode:initialize(actor, args)
     Component.initialize(self, actor, args)
 	self.actor.quad = self.actor.quads[1]
-    self.on = false
+    self.lastDt = 0
+	self.activationDt = 0
 	self.wasOn = false
+	self.on = false
 end
 
 function laserNode:addOutput(dt, actorEvent, obj)
@@ -17,14 +19,29 @@ function laserNode:addOutput(dt, actorEvent, obj)
 end
 
 function laserNode:lased(dt, actorEvent)
-	self.on = true
+	self.activationDt = dt
+end
+
+function laserNode:update()
+	if self.activationDt ~= self.lastDt then
+		self.lastDt = self.activationDt
+		self.on = true
+	else
+		self.on = false
+	end
 	if self.wasOn ~= self.on then
-		self.wasOn = true
-		self.actor.quad = self.actor.quads[2]
-		for _, obj in ipairs(self.outTable) do
-			obj:event("on", dt, self.actor)
+		self.wasOn = self.on
+		if self.on == true then
+			self.actor.quad = self.actor.quads[2]
+			for _, obj in ipairs(self.outTable) do
+				obj:event("on", dt, self.actor)
+			end
+		else
+			self.actor.quad = self.actor.quads[1]
+			for _, obj in ipairs(self.outTable) do
+				obj:event("off", dt, self.actor)			
+			end
 		end
-		playSound("floor_button_down", 0.25)
 	end
 end
 

@@ -1,6 +1,6 @@
 return {
-    width = 16,
-    height = 16,
+    width = 11,
+    height = 11,
 
     img = "img/actors/test_elements/node_wall.png",
     quadWidth = 16,
