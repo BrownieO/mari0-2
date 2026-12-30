@@ -47,15 +47,14 @@ function laser:update(dt)
             local intersectCoords = {}
 
             for _, obj2 in ipairs(self.actor.world.actors) do
-                if self.actor ~= obj2 then
-                    if
-                        obj2 ~= exitCube
-                        and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, worldX, worldY)
-                        and (obj2.heldBy or obj2.collisionGroup ~= 0 and obj2.collisionMask ~= 0)
-                    then
-                        table.insert(intersects, obj2)
-                        table.insert(intersectCoords, {obj2.x + obj2.width / 2, obj2.y + obj2.height / 2})
-                    end
+                if
+                    self.actor ~= obj2
+                    and obj2 ~= exitCube
+                    and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, worldX, worldY)
+                    and (obj2.heldBy or obj2.collisionGroup ~= 0 and obj2.collisionMask ~= 0)
+                then
+                    table.insert(intersects, obj2)
+                    table.insert(intersectCoords, {obj2.x + obj2.width / 2, obj2.y + obj2.height / 2})
                 end
             end
 
@@ -66,6 +65,17 @@ function laser:update(dt)
                     rectangleOnLineWhere(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, angle)
                 table.insert(points, hitX)
                 table.insert(points, hitY)
+
+                for _, obj2 in ipairs(self.actor.world.actors) do
+                    if
+                        self.actor ~= obj2
+                        and obj2 ~= exitCube
+                        and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, hitX, hitY)
+                    then
+                        obj2:event("lazed")
+                    end
+                end
+
                 if obj2:hasComponent("actReact.react.redirect") then
                     table.insert(points, obj2.x + obj2.width / 2)
                     table.insert(points, obj2.y + obj2.height / 2)
@@ -77,6 +87,16 @@ function laser:update(dt)
                     goto recurse
                 else
                     return
+                end
+            else
+                for _, obj2 in ipairs(self.actor.world.actors) do
+                    if
+                        self.actor ~= obj2
+                        and obj2 ~= exitCube
+                        and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, worldX, worldY)
+                    then
+                        obj2:event("lazed")
+                    end
                 end
             end
 
