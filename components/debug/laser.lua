@@ -72,7 +72,7 @@ function laser:update(dt)
                         and obj2 ~= exitCube
                         and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, hitX, hitY)
                     then
-                        obj2:event("lazed")
+                        obj2:event("lased", dt, actorEvent)
                     end
                 end
 
@@ -97,7 +97,7 @@ function laser:update(dt)
                         and obj2 ~= exitCube
                         and rectangleOnLine(obj2.x, obj2.y, obj2.width, obj2.height, originX, originY, worldX, worldY)
                     then
-                        obj2:event("lazed")
+                        obj2:event("lased", dt, actorEvent)
                     end
                 end
             end
