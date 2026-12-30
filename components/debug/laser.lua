@@ -105,17 +105,14 @@ function laser:update(dt)
             --Portals
             for _, p in ipairs(self.actor.world.portals) do
                 if p.open then
-                    local iX, iY = linesIntersect(
-                        originX,
-                        originY,
-                        worldX + cos(angle) * 16,
-                        worldY + sin(angle) * 16,
-                        p.x1,
-                        p.y1,
-                        p.x2,
-                        p.y2
-                    )
-                    if (iX or iY) and sideOfLine(worldX, worldY, p.x1, p.y1, p.x2, p.y2) < 0 then
+                    local rayEndX = worldX + cos(angle) * 16
+                    local rayEndY = worldY + sin(angle) * 16
+                    local iX, iY = linesIntersect(originX, originY, rayEndX, rayEndY, p.x1, p.y1, p.x2, p.y2)
+                    if
+                        iX
+                        and sideOfLine(originX, originY, p.x1, p.y1, p.x2, p.y2) >= 0
+                        and sideOfLine(rayEndX, rayEndY, p.x1, p.y1, p.x2, p.y2) < 0
+                    then
                         table.insert(points, iX)
                         table.insert(points, iY)
 
